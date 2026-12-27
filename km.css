@@ -53,3 +53,18 @@ body.km[data-v=home] #brand{display:none}
 .km .score{font-weight:900;letter-spacing:-.04em}
 .km .plain{border-color:#e2d9cd!important}
 .km .grp,.km .tip,.km .memo{border-radius:0}.km .grp{border:1px solid #e2d9cd}.km .grp .chips button{background:#fff}.km .grp .chips [aria-pressed=true]{background:#000;color:#fff;border-color:#000}.km .tips li b{color:var(--brown)}
+
+/* 사주 운세·성향 카드·룰렛 큰맘 색 */
+.km .sj-wait{background:radial-gradient(55% 60% at 50% 42%,#ffe6cc,transparent 72%)}
+.km .sj-wait .orb{background:radial-gradient(closest-side,rgba(229,105,0,.75),rgba(229,105,0,0))}
+.km .sj-hd .seer{background:#fff}
+.km .pil i{background:#111;color:#f3c26b}
+.km .sco em,.km .sco em::after{border-radius:0}.km .sco em::after{background:linear-gradient(90deg,#f3a54a,#e56900)}
+.km .ptype{background:#f6efe3}
+.km .ptype h3,.km .verdict h3,.km .strip li.q,.km .verdict .stamp,.km .strip li.bust i{font-weight:900;letter-spacing:-.03em}
+.km .pt-roast,.km .pt-roast::before,.km .slot,.km .win,.km .verdict,.km .mission,.km .slot .chip,.km .sh-in,.km .sh-in img{border-radius:0}
+.km .pt-roast::before{background:#e56900}
+.km .slot{background:#925801}.km .lamps i{background:#ffd9a8;box-shadow:0 0 8px #ffd9a8}.km .reel b{color:#ffe2b0}
+.km .mission{border-color:#e56900;background:#fff8f0}
+.kl .roulgo{display:block;width:100%;max-width:340px;margin-top:10px;padding:.8rem 1rem;background:#e56900;color:#fff;font-weight:800;font-size:1.05rem;border-radius:0}
+.km .btn.insta,.km .pt-btns .btn.insta{background:linear-gradient(45deg,#f9a825,#e1306c 55%,#833ab4);color:#fff;border-color:transparent}

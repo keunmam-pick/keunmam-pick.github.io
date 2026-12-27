@@ -38,8 +38,8 @@ quiz(){const q=Q[S.i];return road(S.i,Q.length,q.h,q.g)+`<div class="opts">${q.o
 confirm:()=>road(Q.length,Q.length,'이 조합이 맞나요?','바꾸고 싶은 건 눌러서 고치세요.')+`<div class="pickset">${Q.map(q=>`<div class="grp"><h3>${q.lab}</h3><div class="chips">${q.o.map(o=>`<button data-set="${q.k}|${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}</div><button class="btn go wide cta" data-run>${C.cta}</button>`,
 roul(){const R=C.roul,r=S.rl,done=r.res&&!r.spin;
   return `<div class="board"><h2 tabindex="-1">${R.title}</h2><p>${R.lead}</p></div>
-<div class="slot${r.spin?' spin':''}"><div class="lamps" aria-hidden="true">${'<i></i>'.repeat(9)}</div><div class="reels">${['main','side','drink'].map((k,i)=>`<div class="reel"><b>${['메인','사이드','음료'][i]}</b><div class="win"><ul class="strip" data-reel="${k}">${r.res?ritem(k,r.res[k]):'<li class="q">?</li>'}</ul></div></div>`).join('')}</div>
-<button class="btn hot wide lever" data-spin ${r.spin||(r.res&&r.left<1)?'disabled':''}>${r.spin?'두구두구...':!r.res?'룰렛 돌리기!':r.left>0?`다시 돌리기 찬스 (${r.left}번 남음)`:'이제는 승복할 시간!'}</button>${r.res?'':`<button class="chip" data-mild aria-pressed="${r.mild}">매운 메뉴 빼고 돌리기</button>`}</div>
+<div class="slot${r.spin?' spin':''}"><div class="lamps" aria-hidden="true">${'<i></i>'.repeat(9)}</div><div class="reels">${['main','side','drink'].map((k,i)=>`<div class="reel"><b>${(R.labels||['메인','사이드','음료'])[i]}</b><div class="win"><ul class="strip" data-reel="${k}">${r.res?ritem(k,r.res[k]):'<li class="q">?</li>'}</ul></div></div>`).join('')}</div>
+<button class="btn hot wide lever" data-spin ${r.spin||(r.res&&r.left<1)?'disabled':''}>${r.spin?'두구두구...':!r.res?'룰렛 돌리기!':r.left>0?`다시 돌리기 찬스 (${r.left}번 남음)`:'이제는 승복할 시간!'}</button>${r.res?'':`<button class="chip" data-mild aria-pressed="${r.mild}">${R.mild}</button>`}</div>
 ${done?verdict():`<p class="rule">룰은 딱 하나, <b>결과에 승복하기!</b><br>다시 돌리기 찬스는 한 번뿐이에요.</p>`}`},
 cup(){const w=S.wc,n=w.cur.length;return road(w.done,7,n===2?'결승전이에요':`${n}강 ${w.k/2+1}번째 대결`,'더 먹고 싶은 쪽을 누르세요.')+duo(w.cur.slice(w.k,w.k+2),'data-cup')},
 result(){const x=by[S.r],o=opt(x,S.part),pl=C.plan(x,S.a,o[0]),L=C.LUCK[S.a[C.luckKey]]||C.LUCK.none,tk=(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
@@ -92,67 +92,67 @@ function saju(x,L,tk,pair){const J=C.saju,d=new Date(),day=`${d.getFullYear()}�
 <div class="sj-wait"><img src="img/${J.seer}.webp" alt=""><span class="orb"></span><p>${J.wait}<i>.</i><i>.</i><i>.</i></p></div>
 <div class="sj-card"><div class="sj-hd"><img class="seer" src="img/${J.seer}.webp" alt=""><div><small>${J.who}</small><h3>${J.title}</h3><span class="day">${day}</span></div><b class="stamp" role="img" aria-label="${J.stampLabel}">${J.stamp}<small>${J.stampSub}</small></b></div>
 <p class="sj-say">${L[0]}</p>
-<div class="pil"><div><i aria-hidden="true">味</i><b>행운의 맛</b><span>${T[tk]}</span></div><div><i aria-hidden="true">伴</i><b>행운의 짝꿍</b><span>${pair?SD[pair][0]:'콜라 한 잔'}</span></div><div><i aria-hidden="true">時</i><b>먹기 좋은 때</b><span>${L[2]||'지금 바로'}</span></div></div>
+<div class="pil"><div><i aria-hidden="true">味</i><b>행운의 맛</b><span>${J.tmap&&J.tmap[S.a[J.tkey]]||T[tk]}</span></div><div><i aria-hidden="true">伴</i><b>행운의 짝꿍</b><span>${pair?SD[pair][0]:J.pairDef}</span></div><div><i aria-hidden="true">時</i><b>먹기 좋은 때</b><span>${L[2]||'지금 바로'}</span></div></div>
 <p class="ki"><i aria-hidden="true">忌</i><b>피할 것</b><span>${L[1]}</span></p>
-<div class="sco"><div class="num"><small>오늘의 맛운</small><b data-n="${sc}">${sc}</b>점</div><ul>${J.bars.map((n,i)=>`<li><span>${n}</span><em style="--v:${lv(i)}"></em></li>`).join('')}</ul></div>
+<div class="sco"><div class="num"><small>${J.score||'오늘의 맛운'}</small><b data-n="${sc}">${sc}</b>점</div><ul>${J.bars.map((n,i)=>`<li><span>${n}</span><em style="--v:${lv(i)}"></em></li>`).join('')}</ul></div>
 <p class="fine">${J.fine}</p></div></section>`}
 function sajuWatch(){const el=app.querySelector('[data-saju]');if(!el||el.classList.contains('open'))return;const go=()=>setTimeout(()=>sajuOpen(el),1500);
   if(!window.IntersectionObserver)return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{threshold:.5});io.observe(el)}
 function sajuOpen(el){if(!el.isConnected||el.classList.contains('open'))return;S.fo=S.r;el.classList.add('open','pop');chime();
   const n=el.querySelector('[data-n]'),N=+n.dataset.n,t0=performance.now()+1100;n.textContent='0';
   (function up(now){const k=Math.min(1,Math.max(0,(now-t0)/800));n.textContent=Math.round(N*(1-(1-k)**3));if(k<1&&n.isConnected)requestAnimationFrame(up)})(t0);
-  const cols=(C.reveal&&C.reveal.colors)||['#fff','#ffe27a','#fac600'];
+  const cols=C.saju.colors||(C.reveal&&C.reveal.colors)||['#fff','#ffe27a','#fac600'];
   powder(el,cols,(add,t,W)=>{if(t<40)for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*5;add(W/2+(Math.random()-.5)*60,90,Math.random()<.2,Math.cos(a)*v,Math.sin(a)*v-2.5)}
     if(t>80&&t<1000)for(let i=0;i<3;i++)add(Math.random()*W,-6,Math.random()<.2)},2700);
   say(`${C.saju.title}. ${el.querySelector('.sj-say').textContent}`)}
 // MBTI처럼 보는 치킨 성향 카드 (data.js의 persona가 있을 때, 질문·월드컵으로 고른 결과에만)
 const tkOf=x=>(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
-const ptags=tk=>{const G=C.persona.tags;return [G.taste[tk],G.ppl[S.a.ppl],G.when[S.a.when]].filter(Boolean).join(' ')};
-function pinfo(tk){const P=C.persona,p=P[tk]||P.sweet;return {name:p[0],roast:p[2][S.a.when]||p[2].none,match:P[p[1]][0]}}
+const ptags=tk=>{const G=C.persona.tags;return Object.keys(G).map(k=>k==='tk'?G.tk[tk]:G[k][S.a[k]]).filter(Boolean).join(' ')};
+function pinfo(tk){const P=C.persona,p=P[tk]||P[P.def];return {name:p[0],roast:p[2][S.a[P.rk]]||p[2].none,match:P[p[1]][0]}}
 function persona(tk){if(!C.persona||!(S.from==='quiz'||S.from==='cup'))return'';const P=C.persona,i=pinfo(tk);
   return `<section class="ptype"><p class="pt-k">[${P.tag}]</p><h3>${i.name}</h3><p class="pt-roast">${i.roast}</p><p class="pt-tags">${ptags(tk)}</p><p class="pt-match">찰떡궁합 <b>${i.match}</b></p><div class="pt-btns"><button class="btn" data-card="save">이미지 저장</button><button class="btn insta" data-card="story">인스타 스토리 공유</button></div><p class="pt-tip">같이 온 친구도 해 보고 궁합을 맞춰 보세요!</p></section>`}
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function wrapT(g,t,mw){const out=[];let line='';for(const w of t.split(' ')){const s=line?line+' '+w:w;if(g.measureText(s).width<=mw){line=s;continue}if(line)out.push(line);line=w;while(g.measureText(line).width>mw){let k=line.length;while(k>1&&g.measureText(line.slice(0,k)).width>mw)k--;out.push(line.slice(0,k));line=line.slice(k)}}if(line)out.push(line);return out}
-function pillT(g,cx,cy,t,px,wt,fg,bg){g.font=`${wt} ${px}px Pretendard`;const w=g.measureText(t).width+px*1.5,h=px*1.75;rr(g,cx-w/2,cy-h/2,w,h,h/2);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.textBaseline='middle';g.fillText(t,cx,cy+px*.06);g.textBaseline='alphabetic'}
+function pillT(g,cx,cy,t,px,wt,fg,bg,r=-1){g.font=`${wt} ${px}px Pretendard`;const w=g.measureText(t).width+px*1.5,h=px*1.75;rr(g,cx-w/2,cy-h/2,w,h,r<0?h/2:r);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.textBaseline='middle';g.fillText(t,cx,cy+px*.06);g.textBaseline='alphabetic'}
 // 인스타 스토리 크기(1080×1920) 카드 그림. 위·아래 250px쯤은 스토리 화면 글자에 가려서 중요한 내용은 가운데에 둠
-async function makeCard(){const P=C.persona,x=by[S.r],tk=tkOf(x),i=pinfo(tk),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  try{await Promise.all([document.fonts.load('100px "Black Han Sans"',i.name),document.fonts.load('800 50px Pretendard',i.roast)])}catch(e){}
-  const [me,food,qr]=await Promise.all([loadImg(`img/${C.guide.home}.webp`),loadImg(`img/${x.id}.webp`),loadImg('img/qr.png')]);
-  const Y='#fac600',D='#3a1d0f',B='#865d39';g.fillStyle='#fdf6e0';g.fillRect(0,0,W,H);g.textAlign='center';
-  rr(g,60,180,960,1010,110);g.fillStyle=Y;g.fill();
-  g.fillStyle=D;g.font='70px "Black Han Sans"';g.fillText('오늘의 bhc PICK',W/2,298);
-  pillT(g,W/2,372,P.ask,38,800,'#fff',D);
-  g.fillStyle=B;g.font='800 44px Pretendard';g.fillText(`[${P.tag}]`,W/2,480);
-  let px=108,ls;do{g.font=`${px}px "Black Han Sans"`;ls=wrapT(g,i.name,W-190);px-=6}while(ls.length>2&&px>60);
-  g.fillStyle=D;ls.forEach((l,k)=>g.fillText(l,W/2,592+k*(px+18)));
+async function makeCard(){const P=C.persona,K=P.card,x=by[S.r],tk=tkOf(x),i=pinfo(tk),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  try{await Promise.all([document.fonts.load(`${K.nw||''}100px ${K.nf}`,i.name),document.fonts.load('800 50px Pretendard',i.roast)])}catch(e){}
+  const [me,food,qr,bgi]=await Promise.all([loadImg(`img/${K.me}.webp`),loadImg(`img/${x.id}.webp`),loadImg('img/qr.png'),K.bgImg?loadImg(`img/${K.bgImg}.webp`):null]);
+  g.fillStyle=K.bg;g.fillRect(0,0,W,H);g.textAlign='center';
+  rr(g,60,180,960,1010,K.r);if(bgi){g.save();g.clip();const s=Math.max(960/bgi.width,1010/bgi.height);g.drawImage(bgi,W/2-bgi.width*s/2,685-bgi.height*s/2,bgi.width*s,bgi.height*s);g.restore();g.globalAlpha=.88}g.fillStyle=K.panel;g.fill();g.globalAlpha=1;
+  g.fillStyle=K.pt;g.font=K.tf;g.fillText(K.title,W/2,298);
+  pillT(g,W/2,372,P.ask,38,800,K.pill[0],K.pill[1],K.pr);
+  g.fillStyle=K.psub;g.font='800 44px Pretendard';g.fillText(`[${P.tag}]`,W/2,480);
+  let px=108,ls;do{g.font=`${K.nw||''}${px}px ${K.nf}`;ls=wrapT(g,i.name,W-190);px-=6}while(ls.length>2&&px>60);
+  g.fillStyle=K.pt;ls.forEach((l,k)=>g.fillText(l,W/2,592+k*(px+18)));
   if(food){const s=Math.min(600/food.width,275/food.height),w=food.width*s,h=food.height*s;g.drawImage(food,W/2-w/2+60,1020-h,w,h)}
   if(me){const h=250,w=me.width*h/me.height;g.drawImage(me,92,1180-h,w,h)}
-  pillT(g,W/2+80,1090,`내 PICK · ${x.n}`,44,900,Y,D);
-  pillT(g,W/2,1262,'팩폭 한 줄',32,900,'#fff','#d3281c');
-  g.fillStyle=D;g.font='800 50px Pretendard';const rl=wrapT(g,i.roast,W-200).slice(0,3);rl.forEach((l,k)=>g.fillText(l,W/2,1345+k*68));let y=1345+(rl.length-1)*68+80;
-  g.fillStyle=B;g.font='800 40px Pretendard';g.fillText(ptags(tk),W/2,y);
-  g.fillStyle=D;g.font='700 36px Pretendard';g.fillText(`찰떡궁합 · ${i.match}`,W/2,y+58);
-  y=Math.min(y+94,1600);rr(g,90,y,900,136,28);g.fillStyle='#fff';g.fill();
-  if(qr)g.drawImage(qr,108,y+12,112,112);g.textAlign='left';g.fillStyle=D;g.font='900 42px Pretendard';g.fillText(P.share,246,y+60);g.fillStyle=B;g.font='700 34px Pretendard';g.fillText(P.url,246,y+108);
+  pillT(g,W/2+80,1090,`내 PICK · ${x.n}`,44,900,K.menu[0],K.menu[1],K.pr);
+  pillT(g,W/2,1262,'팩폭 한 줄',32,900,K.rp[0],K.rp[1],K.pr);
+  g.fillStyle=K.ink;g.font='800 50px Pretendard';const rl=wrapT(g,i.roast,W-200).slice(0,3);rl.forEach((l,k)=>g.fillText(l,W/2,1345+k*68));let y=1345+(rl.length-1)*68+80;
+  g.fillStyle=K.sub;g.font='800 40px Pretendard';const tl=wrapT(g,ptags(tk),W-200).slice(0,2);tl.forEach((l,k)=>g.fillText(l,W/2,y+k*52));y+=(tl.length-1)*52;
+  g.fillStyle=K.ink;g.font='700 36px Pretendard';g.fillText(`찰떡궁합 · ${i.match}`,W/2,y+58);
+  y=Math.min(y+94,1600);rr(g,90,y,900,136,K.pr<0?28:K.pr);g.fillStyle='#fff';g.fill();
+  if(qr)g.drawImage(qr,108,y+12,112,112);g.textAlign='left';g.fillStyle=K.ink;g.font='900 42px Pretendard';g.fillText(P.cta,246,y+60);g.fillStyle=K.sub;g.font='700 34px Pretendard';g.fillText(P.url,246,y+108);
   return new Promise(r=>cv.toBlob(r,'image/png'))}
 // 이미지 저장 / 인스타 스토리 공유: 휴대폰 공유 창이 되면 바로 공유, 안 되면 이미지를 띄워 길게 눌러 저장하게 안내
 async function cardGo(kind,b){const l=b.textContent;b.disabled=true;b.textContent='카드 만드는 중...';
-  try{const blob=await makeCard(),file=new File([blob],'bhc 치킨성향.png',{type:'image/png'});
-    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${C.persona.share} #오늘의bhcPICK https://${C.persona.url}`});return}catch(e){if(e.name==='AbortError')return}}
+  try{const blob=await makeCard(),file=new File([blob],C.persona.file,{type:'image/png'});
+    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${C.persona.cta} ${C.persona.hash} https://${C.persona.url}`});return}catch(e){if(e.name==='AbortError')return}}
     sheet(URL.createObjectURL(blob),kind)}catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요.')}finally{b.disabled=false;b.textContent=l}}
-function sheet(url,kind){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','치킨 성향 카드');
-  d.innerHTML=`<div class="sh-in"><img src="${url}" alt="나의 치킨 성향 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올려 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><a class="btn hot wide" href="${url}" download="bhc 치킨성향.png">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
+function sheet(url,kind){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',C.persona.ask);
+  d.innerHTML=`<div class="sh-in"><img src="${url}" alt="${C.persona.tag} 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올려 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><a class="btn hot wide" href="${url}" download="${C.persona.file}">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
   const close=()=>{d.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()});addEventListener('keydown',esc);document.body.append(d);d.querySelector('[data-close]').focus()}
 // 복불복 룰렛: 메인·사이드·음료 세 칸이 차례로 멈추고, 승복 도장 + 오늘의 미션
-const ICON={side:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 17h22l-3 19H12z" fill="#d3281c"/><path d="M12 17 10 5h3l2 12m3 0V3h3v14m3 0 2-12 3 1-2 11m3 0 3-8 3 1-3 7" fill="#fac600" stroke="#c98c00" stroke-width="1.2"/></svg>',drink:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12h18l-2 24H13z" fill="#fff" stroke="#3a1d0f" stroke-width="2.5"/><path d="M12.6 19h14.8l-1.3 15H13.9z" fill="#5a2d16"/><path d="m21 12 5-9" stroke="#d3281c" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9" width="22" height="4.5" rx="2" fill="#3a1d0f"/></svg>'};
+const ICON={plate:'<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="17" ry="7" fill="#fff" stroke="#111" stroke-width="2.2"/><circle cx="13" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><circle cx="20" cy="19" r="5" fill="#6d3820" stroke="#2b140b" stroke-width="1.5"/><circle cx="27" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><path d="M10 26h20" stroke="#e56900" stroke-width="2" stroke-linecap="round"/></svg>',side:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 17h22l-3 19H12z" fill="#d3281c"/><path d="M12 17 10 5h3l2 12m3 0V3h3v14m3 0 2-12 3 1-2 11m3 0 3-8 3 1-3 7" fill="#fac600" stroke="#c98c00" stroke-width="1.2"/></svg>',drink:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12h18l-2 24H13z" fill="#fff" stroke="#3a1d0f" stroke-width="2.5"/><path d="M12.6 19h14.8l-1.3 15H13.9z" fill="#5a2d16"/><path d="m21 12 5-9" stroke="#d3281c" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9" width="22" height="4.5" rx="2" fill="#3a1d0f"/></svg>'};
 function ritem(k,v){const R=C.roul;if(k==='main'){const x=by[v];return `<li><img src="img/${x.id}_s.webp" alt=""><span>${x.n}</span></li>`}
-  const bust=k==='side'?v===R.bust:!!R.drinks[v][2],t=k==='side'?(bust?'꽝! 치킨무만':SD[v][0]):R.drinks[v][0];return `<li class="${bust?'bust':''}"><i>${bust?'꽝':ICON[k]}</i><span>${t}</span></li>`}
+  const bust=k==='side'?v===R.bust:!!R.drinks[v][2],t=k==='side'?(bust?R.bustLabel:SD[v][0]):R.drinks[v][0];return `<li class="${bust?'bust':''}"><i>${bust?'꽝':ICON[k==='side'&&R.icon||k]}</i><span>${t}</span></li>`}
 function verdict(){const r=S.rl,R=C.roul,x=by[r.res.main],sd=r.res.side,dr=R.drinks[r.res.drink];
-  return `<section class="verdict${r.pop?' pop':''}" aria-live="polite"><b class="stamp" role="img" aria-label="결과에 승복">승복<small>확정</small></b><p class="vk">오늘의 복불복 결과</p><h3>${x.n}<small>+ ${sd===R.bust?'치킨무 (꽝)':SD[sd][0]} + ${dr[0]}</small></h3><p class="mission"><b>오늘의 미션</b>${r.mission}</p><p class="vq">“결과에 승복합니다!” 다 같이 외치고 시작하기</p><button class="btn go wide" data-roulgo>이 조합으로 주문 보기</button><button class="btn wide plain" data-roulnew>새 판 시작하기</button><p class="sm">${R.note}</p></section>`}
+  return `<section class="verdict${r.pop?' pop':''}" aria-live="polite"><b class="stamp" role="img" aria-label="결과에 승복">승복<small>확정</small></b><p class="vk">오늘의 복불복 결과</p><h3>${x.n}<small>+ ${sd===R.bust?R.bustName:SD[sd][0]} + ${dr[0]}</small></h3><p class="mission"><b>오늘의 미션</b>${r.mission}</p><p class="vq">“결과에 승복합니다!” 다 같이 외치고 시작하기</p><button class="btn go wide" data-roulgo>이 조합으로 주문 보기</button><button class="btn wide plain" data-roulnew>새 판 시작하기</button><p class="sm">${R.note}</p></section>`}
 function spin(){const R=C.roul,r=S.rl;if(r.spin||(r.res&&r.left<1))return;if(r.res)r.left--;
-  const pick=a=>a[Math.random()*a.length|0],pool=M.filter(x=>!r.mild||x.heat<2).map(x=>x.id),dk=R.drinks.map((_,j)=>j),bustD=dk.filter(j=>R.drinks[j][2]),okD=dk.filter(j=>!R.drinks[j][2]);
+  const pick=a=>a[Math.random()*a.length|0],pool=M.filter(x=>!x.side&&(!r.mild||x.heat<2)).map(x=>x.id),dk=R.drinks.map((_,j)=>j),bustD=dk.filter(j=>R.drinks[j][2]),okD=dk.filter(j=>!R.drinks[j][2]);
   r.res={main:pick(pool),side:pick(R.sides),drink:bustD.length&&Math.random()<.1?pick(bustD):pick(okD)};r.mission=pick(R.missions);r.spin=true;r.pop=false;draw(false);
   const T=RM()?[0,0,0]:[1700,2300,2900];
   if(T[2]){['main','side','drink'].forEach((k,i)=>{const ul=app.querySelector(`[data-reel="${k}"]`),src=k==='main'?pool:k==='side'?R.sides:dk,seq=[...Array(16+i*6)].map(()=>pick(src));seq.push(r.res[k]);ul.innerHTML=seq.map(v=>ritem(k,v)).join('');

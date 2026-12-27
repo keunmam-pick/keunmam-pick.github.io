@@ -8,12 +8,26 @@ const SDV=w=>[['b','기본','기본 하나',w],['s','순대만','순대만 하�
 const PICK={
 home:()=>`<section class="kh">
 <div class="kl"><h1 tabindex="-1">오늘의<br>큰맘 PICK</h1><hr><p class="en">MENU NAVIGATION</p><p class="tx">해장·든든함·호불호 여부만 누르면<br>국밥·전골·곁들임 세팅을 맞춰드려요.</p>
-<button class="btn go" data-go="quiz">안내 시작</button><div class="two"><button class="btn ln" data-go="cup">맛 월드컵</button><button class="btn ln" data-go="menu">메뉴 한눈에</button></div></div>
+<button class="btn go" data-go="quiz">안내 시작</button><div class="two"><button class="btn ln" data-go="cup">맛 월드컵</button><button class="btn ln" data-go="menu">메뉴 한눈에</button></div><button class="btn roulgo" data-go="roul">친구끼리 왔다면? 복불복 룰렛</button></div>
 <div class="kc"><img src="img/logo_v.webp" alt="큰맘할매순대국"></div>
 <div class="kr"><div class="in"><p class="h">국밥·전골·곁들임까지<br>한 번에 세팅</p><hr><p class="en">NAVIGATION</p></div><img class="bowl" src="img/tomato.webp" alt=""><img class="me" src="img/k_guide.webp" alt="길을 안내하는 큰맘할매순대국 캐릭터"></div></section>
 <button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
 guide:{home:'k_guide',move:'k_guide_s',done:'k_head',round:1,alt:'길을 안내하는 큰맘할매순대국 캐릭터'},goal:'sundae',wide:1,site:null,
 hello:'오늘의 큰맘 픽. 안내 시작을 눌러 주세요.',cta:'오늘 한 그릇 추천',tasteKey:'goal',luckKey:'goal',luckTitle:'재미로 보는 오늘의 밥상 운세',
+saju:{seer:'k_head',who:'큰맘 고양이 도사가 풀어 본',title:'오늘의 밥상 운세',wait:'고양이 도사가 오늘의 밥상 운세를 보는 중',stamp:'大吉',stampSub:'밥운',stampLabel:'밥운 대길',bars:['든든운','해장운','웃음운'],fine:'재미로 보는 운세예요',score:'오늘의 밥운',pairDef:'김치 한 접시',tkey:'spice',tmap:{mild:'담백·순한 맛',hot:'칼칼·얼큰한 맛'},colors:['#ffffff','#ffe2b0','#f3c26b','#e56900','#925801']},
+persona:{tag:'국밥 성향',ask:'나의 국밥 성향은?',
+ hang:['어제의 나를 국물로 용서하는 해장 장인','share',{offal:'해장한다면서 내장 추가할까 고민하는 진정한 국밥러.',meat:'속 풀러 왔다더니 고기부터 건져 먹는 중.',sundae:'순대 한 점에 국물 한 숟갈, 해장 루틴이 이미 완성됐어요.',none:'‘다신 안 마신다’는 다짐은 국물 첫 숟갈에 녹아 없어져요.'}],
+ meal:['밥심으로 하루를 버티는 든든 원칙파','pack',{offal:'밥 한 공기로는 부족하다는 걸 이미 알고 있는 표정.',meat:'국밥은 고기 반 국물 반, 타협은 없습니다.',sundae:'순대만 골라 먹고 밥은 국물에 말아 마무리하는 정석파.',none:'점심 메뉴 고민 시간 0초, 결국 국밥으로 돌아오는 회귀 본능.'}],
+ share:['전골 하나로 분위기 띄우는 상차림 반장','hang',{offal:'곱창 익는 타이밍은 내가 정한다, 집게 담당 확정.',meat:'수육 시켜 놓고 “많이 먹어” 하면서 제일 많이 먹는 타입.',sundae:'볶음밥까지 먹어야 끝나는 철판 마무리 장인.',none:'“하나 더 시킬까?”를 제일 먼저 말하는 분위기 메이커.'}],
+ pack:['소파 위 국밥이 최고인 집밥 수호자','meal',{offal:'포장 국밥에 다대기 따로, 집에서도 디테일은 못 놓쳐요.',meat:'포장해 놓고 집 도착 전에 이미 머릿속으로 다 먹은 사람.',sundae:'TV 앞 국밥 한 그릇이 세상에서 제일 편한 외식.',none:'식당 분위기보다 내 소파가 더 맛있는 집밥 수호자.'}],
+ tags:{tk:{hang:'#해장_장인',meal:'#밥심_충전',share:'#상차림_반장',pack:'#집콕_국밥'},pref:{offal:'#내장_진심',meat:'#고기_우선',sundae:'#순대_러버'},spice:{mild:'#순한맛',hot:'#칼칼파'}},
+ cta:'나의 국밥 성향은? 너도 해 봐!',url:'keunmam-pick.github.io',hash:'#오늘의큰맘PICK',file:'큰맘 국밥성향.png',rk:'pref',def:'meal',
+ card:{bg:'#f3f0eb',panel:'#925801',bgImg:'bg',r:0,title:'오늘의 큰맘 PICK',tf:'900 70px Pretendard',nf:'Pretendard',nw:'900 ',pt:'#fff',psub:'#ffe2b0',ink:'#111',sub:'#925801',pill:['#111','#fff'],menu:['#fff','#111'],rp:['#fff','#e56900'],pr:0,me:'k_guide'}},
+roul:{title:'오늘의 복불복 룰렛',lead:'결정장애 친구들 모여라! 한 번 돌리면 국밥·곁들임·음료가 한꺼번에 정해져요.',labels:['메인','곁들임','음료'],icon:'plate',
+ sides:['setb','setp','modumM','pyeonM','msuyuk','jeyuk','rice'],bust:'rice',bustLabel:'꽝! 공깃밥만',bustName:'공깃밥 (꽝)',mild:'얼큰한 메뉴 빼고 돌리기',
+ drinks:[['콜라','톡 쏘는 기본'],['사이다','깔끔하게'],['제로콜라','죄책감 덜기'],['꽝! 물','오늘은 물로 버티기',1]],
+ missions:['마지막 순대 한 점은 룰렛 돌린 사람에게!','첫 숟갈은 다 같이 “잘 먹겠습니다!” 외치고','다 먹을 때까지 휴대폰 뒤집어 두기','새우젓 간은 막내가 맞춰 주기','다음 메뉴 결정권은 꽝 걸린 사람에게','국물 한 방울도 남기지 않기 도전'],
+ note:'음료 종류는 매장마다 다를 수 있어요.'},
 reveal:{type:'steam',img:'k_guide_s',text:'모락모락~ 뜨끈하게 나왔어요!'},
 note:'매장별 조리 구성·원산지·재고 상황에 따라 일부 메뉴나 곁들임 제공이 다를 수 있습니다. 메뉴 사진은 연출된 이미지입니다. 알레르기가 있으면 주문 전에 매장에 확인해 주세요.',
 HEAT:['안 매운 편','살짝 얼큰','얼큰해요'],
@@ -72,7 +86,7 @@ M:[
 SD:{setb:['정식세트 · 부추고기순대','식사에 순대 8조각을 더해요',5000,'set','정식세트로 부추고기순대 추가'],setp:['정식세트 · 편육','식사에 편육 10조각을 더해요',5000,'set','정식세트로 편육 추가'],
  modumM:['모둠순대 (중)','토종순대와 부추고기순대',9000,'','모둠순대 중 하나'],modumL:['모둠순대 (대)','토종순대와 부추고기순대',13000,'','모둠순대 대 하나'],pyeonM:['편육 (중)','얇게 썬 돼지고기',8000,'','편육 중 하나'],msuyuk:['순대모둠수육','순대와 수육을 한 접시에',25000,'','순대모둠수육 하나'],
  jeyuk:['큰맘 제육볶음','매콤달콤 돼지고기 볶음',9500],rice:['공깃밥','한 공기 더',1000],ramen:['라면사리','국물과 양념에 넣어서',2000,'','라면사리 추가'],fried:['볶음밥','남은 양념에 볶아서',3000,'','볶음밥 추가'],seonjiadd:['선지 추가','선지를 더 넉넉하게',3000,'','선지 추가'],boneadd:['뼈추가','뼈를 더 넉넉하게',4500,'','뼈추가']},
-LUCK:{hang:['막혔던 일도 속도 시원하게 풀리는 날입니다.','급하게 먹다 입천장 데기'],meal:['잘 먹은 한 끼가 기운을 채워 주는 날입니다. 밥 한 공기 추가가 길합니다.','밥 거르고 일하기'],share:['좋은 사람과 나눠 먹으면 복이 두 배가 되는 날입니다.','마지막 한 점을 두고 눈치 보기'],pack:['집에서 먹는 따뜻한 한 그릇이 하루를 든든하게 마무리해 줍니다.','데우지 않고 식은 채로 먹기'],none:['직접 고른 맛이 최고의 행운입니다. 오늘 선택은 틀림없습니다.','고른 뒤에 또 고민하기']},
+LUCK:{hang:['막혔던 일도 속도 시원하게 풀리는 날입니다.','급하게 먹다 입천장 데기','느지막한 아침'],meal:['잘 먹은 한 끼가 기운을 채워 주는 날입니다. 밥 한 공기 추가가 길합니다.','밥 거르고 일하기','점심 12시'],share:['좋은 사람과 나눠 먹으면 복이 두 배가 되는 날입니다.','마지막 한 점을 두고 눈치 보기','퇴근 후 저녁'],pack:['집에서 먹는 따뜻한 한 그릇이 하루를 든든하게 마무리해 줍니다.','데우지 않고 식은 채로 먹기','집 도착 직후'],none:['직접 고른 맛이 최고의 행운입니다. 오늘 선택은 틀림없습니다.','고른 뒤에 또 고민하기','지금 바로']},
 STAFF:[
 ['순대국은 처음인데 뭐가 제일 순해요?','sundae',['sundae','keunmam','naejang'],'뽀얀 순대국이 가장 기본이에요. 내장이 부담스러우시면 순대만, 고기만으로도 됩니다.'],
 ['얼큰한 순대국 주세요.','keunmam',['keunmam','sundae','suyuk'],'빨간 국물의 큰맘순대국이에요. 5천 원 더하시면 순대나 편육이 나오는 정식세트도 됩니다.'],
