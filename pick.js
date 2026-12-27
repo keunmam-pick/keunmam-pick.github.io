@@ -52,7 +52,7 @@ ${pl.sauces?`<div class="box"><h3>소스</h3>${pl.inc?`<p class="inc">기본 포
 <div class="box"><h3>${pl.sideTitle}</h3>${pl.sides.map(tog).join('')}${pl.more&&pl.more.length?`<p class="sub2">함께 추가하면 좋아요</p>${pl.more.map(tog).join('')}`:''}</div>
 ${pl.tips.length?`<div class="box tips"><h3>${pl.tipTitle}</h3><ul>${pl.tips.map(t=>`<li><b>${t[0]}</b>${t[1]}</li>`).join('')}</ul></div>`:''}
 <div class="box"><h3>주문할 때 이렇게 말씀하세요</h3><p class="say">“${order(x)}”</p><div class="sum"><span>예상 금액</span><b>${won(tot)}</b></div>
-${C.app?`<div class="appbox"><a class="btn hot wide app" href="${x.app||C.app.link}"${live?'':' target="_blank" rel="noopener"'} data-app>${C.app.label}</a><p class="sm">${C.app.note}</p><p class="sub2">앱에서 담을 것</p><ol class="cart"><li>${x.n} · ${o[1]}</li>${S.add.map(k=>`<li>${SD[k][0]}</li>`).join('')}${S.drink?`<li>${S.drink} (음료)</li>`:''}</ol></div>`:''}<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
+${C.app?`<div class="appbox"><a class="btn hot wide app" href="${x.app||C.app.link}"${live?'':' target="_blank" rel="noopener"'} data-app>${C.app.label}</a><p class="sm">${C.app.note}</p>${C.app.stores?`<p class="sm stores">앱이 안 열리면 ${[!android&&['App Store','ios'],!ios&&['Google Play','android']].filter(Boolean).map(([n,k])=>`<a href="${C.app.stores[k]}" data-app${live?'':' target="_blank" rel="noopener"'}>${n}에서 bhc 앱 받기</a>`).join(' · ')}</p>`:''}<p class="sub2">앱에서 담을 것</p><ol class="cart"><li>${x.n} · ${o[1]}</li>${S.add.map(k=>`<li>${SD[k][0]}</li>`).join('')}${S.drink?`<li>${S.drink} (음료)</li>`:''}</ol></div>`:''}<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
 ${S.from==='menu'?'':C.saju?saju(x,L,tk,pair):`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd>${pair?`<dt>행운의 짝꿍</dt><dd>${SD[pair][0]}</dd>`:''}<dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
 <div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 조합 보기</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':S.from==='roul'?'<button class="btn" data-go="roul">룰렛 다시</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='quiz'?'처음부터 다시':'30초 PICK 받기'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
 <p class="note">${C.note}</p>`},
@@ -147,7 +147,7 @@ function prepCard(){if(!C.persona||!app.querySelector('.ptype'))return;const k=c
 async function cardGo(kind,b){const cap=caption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(()=>{})}catch(e){}
   const l=b.textContent;let blob=CARD&&CARD.k===ckey()&&CARD.b;
   try{if(!blob){b.disabled=true;b.textContent='카드 만드는 중...';blob=await makeCard()}const file=new File([blob],C.persona.file,{type:'image/png'});
-    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:cap});toast(`문구가 복사돼 있어요. 인스타 스토리 글자 도구에 붙여 넣으면 @${C.persona.ig} 태그가 걸려요!`);return}catch(e){if(e.name==='AbortError')return}}
+    if((kind==='story'||ios)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share(kind==='story'?{files:[file],text:cap}:{files:[file]});toast(kind==='story'?`문구가 복사돼 있어요. 인스타 스토리 글자 도구에 붙여 넣으면 @${C.persona.ig} 태그가 걸려요!`:`사진에 저장했다면 인스타에 바로 올려 보세요. @${C.persona.ig} 태그 문구도 복사돼 있어요!`);return}catch(e){if(e.name==='AbortError')return}}
     sheet(URL.createObjectURL(blob),kind,cap)}catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요.')}finally{b.disabled=false;b.textContent=l}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5200)}
 function sheet(url,kind,cap){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',C.persona.ask);
@@ -246,14 +246,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 if(!window.speechSynthesis)$('#voice').hidden=true;
 
 // 앱 설치: 공개 주소(github.io)에서만. 안드로이드는 버튼 한 번, 아이폰은 방법 안내, 카톡 안에서는 바깥 브라우저로.
-const live=/\.github\.io$/.test(location.hostname),ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),kakao=/KAKAOTALK/i.test(ua);
+// 기기 구분: 아이폰·아이패드(새 아이패드는 Mac처럼 보임), 안드로이드, 카톡·인스타·네이버 등 앱 안 브라우저
+const live=/\.github\.io$/.test(location.hostname),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=/Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua),iosOther=/CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
 const alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
-function instShow(){const b=$('#inst');if(b)b.hidden=!live||alone()||!(bip||/Mobi|Android/.test(ua))}
+function instShow(){const b=$('#inst');if(b)b.hidden=!live||alone()||!(bip||ios||android)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;instShow()});addEventListener('appinstalled',()=>{bip=null;const b=$('#inst');if(b)b.hidden=true});
 function install(){if(bip){bip.prompt();return}
   if(kakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
-  $('#howto').innerHTML=(ios?['화면 아래 <b>공유</b> 버튼(네모에서 화살표가 나온 모양)을 누르세요','<b>홈 화면에 추가</b>를 누르세요','오른쪽 위 <b>추가</b>를 누르면 끝!']:['브라우저의 <b>메뉴</b> 버튼(점 세 개 또는 줄 세 개)을 누르세요','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요','<b>설치</b>를 누르면 끝!']).map(t=>`<li>${t}</li>`).join('');$('#dlg').showModal()}
-$('#dlgx').onclick=()=>$('#dlg').close();
+  if(android&&inapp){location.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;return}
+  const st=ios&&inapp?['오른쪽 위(또는 아래)의 <b>··· 메뉴</b>를 누르세요','<b>Safari로 열기</b>(기본 브라우저로 열기)를 누르세요','Safari에서 <b>공유</b> → <b>홈 화면에 추가</b>를 누르면 끝!']
+    :ios&&iosOther?['주소창 옆의 <b>공유</b> 버튼(네모에서 화살표가 나온 모양)을 누르세요','<b>홈 화면에 추가</b>를 누르세요','오른쪽 위 <b>추가</b>를 누르면 끝!']
+    :ios?['화면 아래 <b>공유</b> 버튼(네모에서 화살표가 나온 모양)을 누르세요','<b>홈 화면에 추가</b>를 누르세요','오른쪽 위 <b>추가</b>를 누르면 끝!']
+    :['브라우저의 <b>메뉴</b> 버튼(점 세 개 또는 줄 세 개)을 누르세요','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요','<b>설치</b>를 누르면 끝!'];
+  $('#howto').innerHTML=st.map(t=>`<li>${t}</li>`).join('');const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
+$('#dlgx').onclick=()=>{const d=$('#dlg');d.close?d.close():d.removeAttribute('open')};
 if(live&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='menu'||h==='staff')&&S.v!==h)go(h)});
