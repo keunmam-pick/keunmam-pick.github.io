@@ -236,3 +236,9 @@ dialog h3{font-size:1.4rem;font-weight:900}dialog ol{padding-left:1.3rem;margin:
 main:has(.inst.float:not([hidden])){padding-bottom:92px}
 @keyframes instup{from{transform:translate(-50%,130%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.inst.float{animation:none}}
+
+/* 메뉴 스티커 (카톡으로 보내기) */
+.stk{padding:1.2rem 1.3rem 1.3rem;text-align:center;border-bottom:2px solid var(--card)}
+.stk h3{margin:0;font-size:1.25rem;font-weight:900}.stk p{margin:.2rem 0 .8rem;font-size:1.05rem}
+.stk img{display:block;width:min(100%,250px);height:auto;aspect-ratio:10/11;margin:0 auto .9rem;border-radius:22px;background:var(--soft)}
+.talk{background:#fee500!important;color:#191600!important}

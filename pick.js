@@ -46,7 +46,7 @@ result(){const x=by[S.r],o=opt(x,S.part),pl=C.plan(x,S.a,o[0]),L=C.LUCK[S.a[C.lu
   const tot=o[3]+S.add.reduce((s,k)=>s+SD[k][2],0),len=Math.max(...x.n.split(' ').map(w=>w.length)),pair=(pl.sides||[])[0]||(pl.sauces||[])[0];
   return `<article class="res"><div class="arr"><span class="hi"><img src="img/${C.guide.done}.webp" alt="" class="${C.guide.round?'r':''}">${S.from==='menu'?'이런 메뉴예요':'목적지에 도착했습니다!'}</span><div class="food"><img class="${x.lo?'lo':''}" src="img/${x.id}.webp" alt="${x.n} 사진"></div></div>
 <div class="nm"><h2 tabindex="-1" style="--n:${Math.min(23,80/len*C.wide,150/x.n.replace(/ /g,'').length*C.wide).toFixed(1)}vw">${x.n}</h2><p>${x.e}</p>${heat(x)}${nw(x)}</div>
-${persona(tk)}
+${persona(tk)}${stk(x)}
 <div class="box"><p>${x.d}</p>${x.p.length>1?`<div class="seg">${x.p.map(p=>`<button data-part="${p[0]}" aria-pressed="${p===o}">${p[1]}<br>${won(p[3])}</button>`).join('')}</div>`:''}${pl.note?`<p class="tip">${pl.note}</p>`:''}</div>
 ${pl.sauces?`<div class="box"><h3>소스</h3>${pl.inc?`<p class="inc">기본 포함 · ${pl.inc}</p>`:''}${pl.sauces.map(tog).join('')}</div>`:''}
 <div class="box"><h3>${pl.sideTitle}</h3>${pl.sides.map(tog).join('')}${pl.more&&pl.more.length?`<p class="sub2">함께 추가하면 좋아요</p>${pl.more.map(tog).join('')}`:''}</div>
@@ -65,7 +65,7 @@ staff(){const s=S.st;if(s.i>=s.q.length){const p=s.ok*20;return `<p class="mk">m
   const q=STAFF[s.q[s.i]];return `<p class="mk">made by J.G</p><div class="board"><p>손님이 이렇게 물어요 (${s.i+1}/5)</p><h2 tabindex="-1">“${q[0]}”</h2></div>${s.p?`<div class="fb"><h3>${s.p===q[1]?'정답이에요! +20점':`정답은 ‘${by[q[1]].n}’입니다`}</h3><p>이렇게 말해 보세요.</p><p class="say">“${q[3]}”</p><button class="btn go" data-nq>${s.i<4?'다음 손님':'결과 보기'}</button></div>`:`<div class="list q">${s.o.map(k=>`<button class="row" data-ans="${k}">${pic(by[k])}<span><strong>${by[k].n}</strong></span></button>`).join('')}</div>`}`}
 };
 function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='confirm'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
-  if(S.v==='result'){sajuWatch();setTimeout(prepCard,600)}if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
+  if(S.v==='result'){sajuWatch();stkPrep();setTimeout(prepCard,600)}if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
 // 결과가 나올 때의 연출 (data.js의 reveal이 있을 때만, 움직임 줄이기 설정이면 건너뜀)
 // bhc: 캐릭터가 내려와 마법가루를 뿌림 / 큰맘(type:'steam'): 그릇에서 김이 모락모락 오르고 고양이가 인사
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,6 +154,21 @@ function sheet(url,kind,cap){const d=document.createElement('div');d.className='
   d.innerHTML=`<div class="sh-in"><img src="${url}" alt="${C.persona.tag} 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올린 뒤<br>③ 글자(Aa) 도구에 문구를 붙여 넣어 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><div class="cap"><b>올릴 때 붙여 넣을 문구 · 복사됐어요</b><pre>${cap.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/([@#][^\s]+)/g,'<span class="nw">$1</span>')}</pre><small>붙여 넣으면 @${C.persona.ig} 공식 계정 태그와 해시태그가 함께 걸려요.</small></div><button class="btn wide go" data-cap>문구 다시 복사</button><a class="btn hot wide" href="${url}" download="${C.persona.file}">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
   const close=()=>{d.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};d.querySelector('[data-cap]').onclick=e=>{const t=e.currentTarget;(navigator.clipboard?navigator.clipboard.writeText(cap):Promise.reject()).then(()=>{t.textContent='복사했어요'},()=>{t.textContent='위 문구를 길게 눌러 복사해 주세요'})};
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()});addEventListener('keydown',esc);document.body.append(d);d.querySelector('[data-close]').focus()}
+// 메뉴별 움직이는 스티커 (data.js의 stk가 있을 때, stk/메뉴id.gif). 결과가 뜰 때 한 번만 받아 두고 화면과 공유에 같이 씀
+const STK={};
+const stk=x=>C.stk?`<section class="stk"><h3>${C.stk.title}</h3><p>${C.stk.lead}</p><img data-stkimg alt="${x.n} 움직이는 스티커" width="400" height="440"${STK[x.id]&&STK[x.id].u?` src="${STK[x.id].u}"`:''}><button class="btn wide talk" data-stk>카톡으로 보내기</button></section>`:'';
+function stkGet(id){const s=STK[id]||(STK[id]={});return s.p||(s.p=fetch(C.stk.dir+id+'.gif').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{s.b=new Blob([b],{type:'image/gif'});s.u=URL.createObjectURL(s.b);return s}).catch(e=>{s.p=null;throw e}))}
+function stkPrep(){const el=app.querySelector('[data-stkimg]');if(!el||el.getAttribute('src'))return;stkGet(S.r).then(s=>{el.src=s.u}).catch(()=>{})}
+async function stkGo(b){const id=S.r,l=b.textContent;let s=STK[id];
+  if(!s||!s.b){b.disabled=true;b.textContent='스티커 준비 중...';try{s=await stkGet(id)}catch(e){toast('스티커를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}finally{b.disabled=false;b.textContent=l}}
+  const file=new File([s.b],C.stk.file,{type:'image/gif'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  stkSheet(s.u,b)}
+// 공유 창이 안 되는 곳(카카오톡 안, 컴퓨터 등): 저장해서 사진으로 보내게 안내
+function stkSheet(u,from){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',C.stk.title);
+  d.innerHTML=`<div class="sh-in"><img src="${u}" alt="${C.stk.title}"><p>① 스티커를 길게 누르거나 아래 버튼으로 저장하고<br>② 카톡 채팅방에서 사진으로 보내 주세요.</p><a class="btn talk wide" href="${u}" download="${C.stk.file}">스티커 저장</a><button class="btn wide plain" data-close>닫기</button></div>`;
+  const close=()=>{d.remove();removeEventListener('keydown',esc);from.isConnected&&from.focus({preventScroll:true})},esc=e=>{if(e.key==='Escape')close()};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()});addEventListener('keydown',esc);document.body.append(d);d.querySelector('[data-close]').focus()}
 // 복불복 룰렛: 메인·사이드·음료 세 칸이 차례로 멈추고, 승복 도장 + 오늘의 미션
 const ICON={plate:'<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="17" ry="7" fill="#fff" stroke="#111" stroke-width="2.2"/><circle cx="13" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><circle cx="20" cy="19" r="5" fill="#6d3820" stroke="#2b140b" stroke-width="1.5"/><circle cx="27" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><path d="M10 26h20" stroke="#e56900" stroke-width="2" stroke-linecap="round"/></svg>',side:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 17h22l-3 19H12z" fill="#d3281c"/><path d="M12 17 10 5h3l2 12m3 0V3h3v14m3 0 2-12 3 1-2 11m3 0 3-8 3 1-3 7" fill="#fac600" stroke="#c98c00" stroke-width="1.2"/></svg>',drink:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12h18l-2 24H13z" fill="#fff" stroke="#3a1d0f" stroke-width="2.5"/><path d="M12.6 19h14.8l-1.3 15H13.9z" fill="#5a2d16"/><path d="m21 12 5-9" stroke="#d3281c" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9" width="22" height="4.5" rx="2" fill="#3a1d0f"/></svg>'};
 function ritem(k,v){const R=C.roul;if(k==='main'){const x=by[v];return `<li><img src="img/${x.id}_s.webp" alt=""><span>${x.n}</span></li>`}
@@ -217,6 +232,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if('roulnew'in d){S.rl={res:null,left:1,mild:S.rl.mild,spin:false};draw()}
   else if('roulgo'in d){const r=S.rl,dr=C.roul.drinks[r.res.drink];S.r=r.res.main;S.from='roul';S.v='result';S.a={};S.part=C.pickOpt(by[S.r],S.a);S.add=[r.res.side];S.drink=dr[2]?'':dr[0];draw()}
   else if(d.card)cardGo(d.card,b);
+  else if('stk'in d)stkGo(b);
   else if(d.part){S.part=d.part;keep('part',d.part)}
   else if(d.side){const g=SD[d.side][3];S.add=S.add.includes(d.side)?S.add.filter(k=>k!==d.side):[...S.add.filter(k=>!g||SD[k][3]!==g),d.side];keep('side',d.side)}
   else if(d.f){S.f=d.f;keep('f',d.f)}
