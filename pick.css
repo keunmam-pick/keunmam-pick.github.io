@@ -242,3 +242,8 @@ main:has(.inst.float:not([hidden])){padding-bottom:92px}
 .stk h3{margin:0;font-size:1.25rem;font-weight:900}.stk p{margin:.2rem 0 .8rem;font-size:1.05rem}
 .stk img{display:block;width:min(100%,250px);height:auto;aspect-ratio:10/11;margin:0 auto .9rem;border-radius:22px;background:var(--soft)}
 .talk{background:#fee500!important;color:#191600!important}
+.scene svg.qm{width:min(132px,100%);margin-bottom:-10px;animation:none;overflow:visible}
+.qm .q{transform-box:fill-box;transform-origin:50% 100%;animation:qbob 1.8s ease-in-out infinite}
+.qm g:nth-child(2) .q{animation-delay:.3s}.qm g:nth-child(3) .q{animation-delay:.6s}
+@keyframes qbob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-7px) rotate(-6deg)}60%{transform:translateY(-2px) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.qm .q{animation:none}}
