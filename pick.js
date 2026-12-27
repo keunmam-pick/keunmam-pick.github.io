@@ -46,7 +46,7 @@ ${pl.sauces?`<div class="box"><h3>소스</h3>${pl.inc?`<p class="inc">기본 포
 <div class="box"><h3>${pl.sideTitle}</h3>${pl.sides.map(tog).join('')}${pl.more&&pl.more.length?`<p class="sub2">함께 추가하면 좋아요</p>${pl.more.map(tog).join('')}`:''}</div>
 ${pl.tips.length?`<div class="box tips"><h3>${pl.tipTitle}</h3><ul>${pl.tips.map(t=>`<li><b>${t[0]}</b>${t[1]}</li>`).join('')}</ul></div>`:''}
 <div class="box"><h3>주문할 때 이렇게 말씀하세요</h3><p class="say">“${order(x)}”</p><div class="sum"><span>예상 금액</span><b>${won(tot)}</b></div>
-<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
+${C.app?`<div class="appbox"><a class="btn hot wide app" href="${x.app||C.app.link}"${live?'':' target="_blank" rel="noopener"'} data-app>${C.app.label}</a><p class="sm">${C.app.note}</p><p class="sub2">앱에서 담을 것</p><ol class="cart"><li>${x.n} · ${o[1]}</li>${S.add.map(k=>`<li>${SD[k][0]}</li>`).join('')}</ol></div>`:''}<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
 ${S.from==='menu'?'':`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd>${pair?`<dt>행운의 짝꿍</dt><dd>${SD[pair][0]}</dd>`:''}<dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
 <div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 조합 보기</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='quiz'?'처음부터 다시':'30초 PICK 받기'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
 <p class="note">${C.note}</p>`},
@@ -59,7 +59,21 @@ staff(){const s=S.st;if(s.i>=s.q.length){const p=s.ok*20;return `<p class="mk">m
   const q=STAFF[s.q[s.i]];return `<p class="mk">made by J.G</p><div class="board"><p>손님이 이렇게 물어요 (${s.i+1}/5)</p><h2 tabindex="-1">“${q[0]}”</h2></div>${s.p?`<div class="fb"><h3>${s.p===q[1]?'정답이에요! +20점':`정답은 ‘${by[q[1]].n}’입니다`}</h3><p>이렇게 말해 보세요.</p><p class="say">“${q[3]}”</p><button class="btn go" data-nq>${s.i<4?'다음 손님':'결과 보기'}</button></div>`:`<div class="list q">${s.o.map(k=>`<button class="row" data-ans="${k}">${pic(by[k])}<span><strong>${by[k].n}</strong></span></button>`).join('')}</div>`}`}
 };
 function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='confirm'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
-  if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow()}}
+  if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
+// 결과가 나올 때 캐릭터가 내려와 마법가루를 뿌리는 연출 (data.js의 reveal이 있을 때만, 움직임 줄이기 설정이면 건너뜀)
+function sprinkle(){const R=C.reveal,host=app.querySelector('.arr');if(!R||!host||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas'),me=new Image(),bub=document.createElement('span');cv.className='dust';me.className='sprinkler';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub';bub.textContent=R.text;host.append(cv,me,bub);
+  const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+  const P=[],t0=performance.now();let last=t0;
+  const add=(x,y,star)=>P.push({x,y,vx:(Math.random()-.5)*(star?1.6:3.2),vy:Math.random()*1.5+(star?.3:1),s:star?4+Math.random()*5:1.2+Math.random()*2.6,c:R.colors[Math.random()*R.colors.length|0],a:1,star,ph:Math.random()*6});
+  function frame(now){if(!cv.isConnected)return;const t=now-t0,dt=Math.min(3,(now-last)/16.7);last=now;
+    if(t>250&&t<1450)for(let i=0;i<7;i++){const top=Math.random()<.35;add(top?Math.random()*W:W/2+(Math.random()-.5)*110,top?-6:150+Math.random()*10,Math.random()<.16)}
+    g.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.045*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.995;if(t>1500)p.a-=.012*dt;if(p.a<=0)continue;g.globalAlpha=Math.max(0,p.a);g.fillStyle=g.strokeStyle=p.c;
+      if(p.star){const k=p.s*(.6+.4*Math.sin(t/90+p.ph));g.lineWidth=1.6;g.beginPath();g.moveTo(p.x-k,p.y);g.lineTo(p.x+k,p.y);g.moveTo(p.x,p.y-k);g.lineTo(p.x,p.y+k);g.stroke()}
+      else{g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}
+    g.globalAlpha=1;if(t<2900)requestAnimationFrame(frame);else{cv.remove();me.remove();bub.remove()}}
+  requestAnimationFrame(frame)}
 function voiceNow(){const x=by[S.r];say(S.v==='home'?C.hello:S.v==='quiz'?Q[S.i].g+' '+Q[S.i].h:S.v==='result'?`목적지에 도착했습니다. ${x.n}, ${x.e} 입니다.`:app.querySelector('h2')?.textContent||'')}
 function go(v){const f=S.f;S=fresh();S.v=v;if(v==='menu')S.f=f;
   if(v==='cup')S.wc={cur:shuf(M.filter(x=>!x.nocup).map(x=>x.id)).slice(0,8),k:0,win:[],done:0};
@@ -69,6 +83,10 @@ function go(v){const f=S.f;S=fresh();S.v=v;if(v==='menu')S.f=f;
 function arrive(id,from){S.r=id;S.from=from;S.v='result';S.add=[];S.part=C.pickOpt(by[id],S.a);draw()}
 function setBig(b){big=b;document.documentElement.classList.toggle('big',b);$('#big').setAttribute('aria-pressed',b)}
 const keep=(s,d)=>{draw(false);app.querySelector(`[data-${s}="${d}"]`)?.focus({preventScroll:true})};
+// 앱으로 주문: 주문 메모를 먼저 복사한 뒤 앱 연결 링크로 이동 (앱이 없으면 설치 화면으로)
+app.addEventListener('click',e=>{const a=e.target.closest('a[data-app]');if(!a)return;const t=memo(by[S.r]);
+  const w=navigator.clipboard?navigator.clipboard.writeText(t).catch(()=>{}):Promise.resolve();
+  if(!live)return;e.preventDefault();let gone=false;const goApp=()=>{if(!gone){gone=true;location.href=a.href}};w.then(goApp);setTimeout(goApp,700)});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)go(d.go);
   else if(d.pick){S.a[Q[S.i].k]=d.pick;if(S.i<Q.length-1)S.i++;else S.v='confirm';draw()}
