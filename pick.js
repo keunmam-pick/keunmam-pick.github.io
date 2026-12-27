@@ -33,7 +33,7 @@ const icon=o=>ic[o[3]]?`<svg viewBox="0 0 48 48" aria-hidden="true">${ic[o[3]]}<
 const V={
 home:()=>C.home?C.home():`<section class="duo"><div class="a"><h1 tabindex="-1">${C.title}</h1><p>${C.subtitle}</p><div class="scene"><img class="me" src="img/${C.guide.home}.webp" alt="${C.guide.alt}"><div class="goal">${pin}<img src="img/${C.goal}_s.webp" alt=""></div></div></div>
 <div class="b"><h2>${C.lead[0]}</h2><p>${C.lead[1]}</p><button class="btn hot" data-go="quiz">안내 시작</button><div class="two"><button class="btn" data-go="cup">맛 월드컵</button><button class="btn" data-go="menu">메뉴 한눈에</button></div>${C.roul?'<button class="btn roulgo" data-go="roul">친구끼리 왔다면? 복불복 룰렛</button>':''}</div></section>
-<button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
+<div class="inst float" id="inst" hidden><button class="ib" data-inst><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i class="t"><b>핸드폰에 바로 설치</b><small>홈 화면에 앱 아이콘이 생겨요</small></i><span>설치</span></button><button class="ix" data-instx aria-label="설치 안내 닫기">×</button></div>`,
 quiz(){const q=Q[S.i];return road(S.i,Q.length,q.h,q.g)+`<div class="opts">${q.o.map(o=>`<button class="sign" data-pick="${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${icon(o)}<span><strong>${o[1]}</strong><small>${o[2]}</small></span></button>`).join('')}</div>`},
 confirm:()=>road(Q.length,Q.length,'이 조합이 맞나요?','바꾸고 싶은 건 눌러서 고치세요.')+`<div class="pickset">${Q.map(q=>`<div class="grp"><h3>${q.lab}</h3><div class="chips">${q.o.map(o=>`<button data-set="${q.k}|${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}</div><button class="btn go wide cta" data-run>${C.cta}</button>`,
 roul(){const R=C.roul,r=S.rl,done=r.res&&!r.spin;
@@ -224,6 +224,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(d.ans){S.st.p=d.ans;if(d.ans===STAFF[S.st.q[S.st.i]][1])S.st.ok++;draw()}
   else if('nq'in d){const s=S.st;s.i++;s.p=null;if(s.i<5)s.o=shuf(STAFF[s.q[s.i]][2]);draw()}
   else if(d.copy){const t=d.copy==='memo'?memo(by[S.r]):by[S.r].n,l=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사했어요';setTimeout(()=>b.textContent=l,1600)},()=>b.textContent='글자를 길게 눌러 복사해 주세요')}
+  else if('instx'in d){try{sessionStorage.setItem('inst-x','1')}catch(e){}instShow()}
   else if('inst'in d)install()
 });
 $('#back').onclick=()=>{if(S.v==='confirm'){S.v='quiz';S.i=Q.length-1;draw()}else if(S.v==='quiz'&&S.i>0){S.i--;draw()}else go('home')};
@@ -249,8 +250,9 @@ if(!window.speechSynthesis)$('#voice').hidden=true;
 // 기기 구분: 아이폰·아이패드(새 아이패드는 Mac처럼 보임), 안드로이드, 카톡·인스타·네이버 등 앱 안 브라우저
 const live=/\.github\.io$/.test(location.hostname),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=/Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua),iosOther=/CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
 const alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
-function instShow(){const b=$('#inst');if(b)b.hidden=!live||alone()||!(bip||ios||android)}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;instShow()});addEventListener('appinstalled',()=>{bip=null;const b=$('#inst');if(b)b.hidden=true});
+const instX=()=>{try{return sessionStorage.getItem('inst-x')}catch(e){}};
+function instShow(){const h=!live||alone()||!(bip||ios||android);document.querySelectorAll('#inst,[data-inst]').forEach(b=>b.hidden=h||!!(b.closest('.float')&&instX()))}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;instShow()});addEventListener('appinstalled',()=>{bip=null;document.querySelectorAll('#inst,[data-inst]').forEach(b=>b.hidden=true)});
 function install(){if(bip){bip.prompt();return}
   if(kakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
   if(android&&inapp){location.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;return}
