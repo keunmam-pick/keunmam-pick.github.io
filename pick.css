@@ -81,6 +81,10 @@ dialog h3{font-size:1.4rem;font-weight:900}dialog ol{padding-left:1.3rem;margin:
 @keyframes spr{0%{transform:translateY(-150px) rotate(-10deg);opacity:0}14%{transform:translateY(0) rotate(-10deg);opacity:1}24%{transform:rotate(14deg)}34%{transform:rotate(-14deg)}44%{transform:rotate(14deg)}54%{transform:rotate(-14deg)}64%{transform:rotate(10deg)}78%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-170px);opacity:0}}
 .bub{position:absolute;top:156px;left:50%;transform:translateX(-50%);background:#fff;color:var(--dark);font-weight:900;font-size:1.05rem;border-radius:99px;padding:.3rem .9rem;z-index:5;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(58,29,15,.18);animation:bub 2s ease both}
 @keyframes bub{0%,12%{opacity:0;transform:translateX(-50%) scale(.6)}22%,78%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+.steamer{position:absolute;left:4px;bottom:0;height:104px;width:auto;z-index:5;pointer-events:none;transform-origin:50% 100%;animation:stm 4s ease-in-out both}
+@keyframes stm{0%{transform:translateY(110%)}12%{transform:translateY(0)}22%{transform:rotate(-6deg)}32%{transform:rotate(6deg)}42%{transform:rotate(-4deg)}52%,86%{transform:rotate(0) translateY(0)}100%{transform:translateY(110%)}}
+.bub.sb{top:76px;border-radius:0;background:#000;color:#fff;animation:sbub 3.6s ease both}
+@keyframes sbub{0%,10%{opacity:0;transform:translateX(-50%) scale(.6)}18%,82%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%)}}
 .arr .hi{display:inline-flex;align-items:center;gap:8px;background:var(--dark);color:#fff;border-radius:99px;padding:.25rem 1.1rem .25rem .5rem;font-weight:800;font-size:1.05rem}.hi img{height:46px;width:auto}.hi img.r{width:46px;border-radius:50%;background:var(--hero);object-fit:cover;object-position:50% 0}
 .arr .food{height:clamp(230px,66vw,400px);margin-top:.8rem;display:flex;align-items:flex-end;justify-content:center}.food img{max-height:100%;width:auto;object-fit:contain;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}.food .lo{width:min(74%,340px)}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
@@ -110,3 +114,105 @@ dialog h3{font-size:1.4rem;font-weight:900}dialog ol{padding-left:1.3rem;margin:
 .score{font:400 5.5rem/1 var(--dis);color:var(--red);text-align:center;margin:.4rem 0}
 .mk{font-size:.85rem;font-weight:700;opacity:.75;margin:0 0 6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 사주풀이 운세 카드 (bhc) */
+.saju{position:relative;padding:0;background:#f7ead0;overflow:hidden}
+.sj-wait{display:grid;justify-items:center;align-content:center;gap:.3rem;min-height:240px;padding:1.4rem 1rem;text-align:center;background:radial-gradient(55% 60% at 50% 42%,#fff3c4,transparent 72%)}
+.sj-wait img{height:96px;width:auto;position:relative;z-index:1;animation:seer 1s ease-in-out infinite}
+.sj-wait .orb{width:130px;height:30px;margin-top:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,198,0,.95),rgba(250,198,0,0));animation:orb 1s ease-in-out infinite}
+.sj-wait p{margin:.5rem 0 0;font:900 1.05rem/1.45 "Noto Serif KR",serif;color:var(--dark);word-break:keep-all}
+.sj-wait i{font-style:normal;animation:dot 1.2s infinite both}.sj-wait i:nth-of-type(2){animation-delay:.2s}.sj-wait i:nth-of-type(3){animation-delay:.4s}
+@keyframes seer{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes orb{50%{transform:scale(1.3);opacity:.55}}
+@keyframes dot{0%,100%{opacity:.15}40%{opacity:1}}
+.saju:not(.open) .sj-card,.saju.open .sj-wait{display:none}
+.sj-card{position:relative;margin:10px;padding:1.15rem 1.05rem 1rem;border:2px solid #b5302a;outline:1px solid #b5302a;outline-offset:-8px;color:var(--dark);
+  background:#fdf6e3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sj-hd{display:flex;align-items:center;gap:.7rem;padding-right:72px;min-height:74px}
+.sj-hd .seer{height:62px;width:62px;object-fit:contain;flex:none;border-radius:50%;background:#fac600;padding:5px;border:2px solid var(--dark)}
+.sj-hd small{display:block;font-size:.82rem;font-weight:800;color:var(--brown)}
+.sj-hd h3{text-wrap:balance;margin:.05rem 0 .15rem;font:900 1.42rem/1.15 "Noto Serif KR",serif;letter-spacing:-.02em}
+.sj-hd .day{font-size:.8rem;font-weight:700;color:var(--brown)}
+.stamp{position:absolute;top:14px;right:13px;width:68px;height:68px;display:grid;place-content:center;text-align:center;background:#c8281e;color:#fff6e6;border-radius:9px;box-shadow:inset 0 0 0 3px #c8281e,inset 0 0 0 5px rgba(255,246,230,.85);font:900 1.55rem/1 "Noto Serif KR",serif;transform:rotate(-12deg);opacity:.93}
+.stamp small{display:block;font-size:.72rem;margin-top:4px;letter-spacing:.25em;text-indent:.25em}
+.sj-say{margin:.95rem 0 .85rem;padding:.75rem .9rem;background:rgba(255,255,255,.6);border-left:4px solid #b5302a;font-weight:800;font-size:1.06rem!important;line-height:1.55;word-break:keep-all}
+.pil{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--dark);background:rgba(255,255,255,.55)}
+.pil>div{display:grid;justify-items:center;align-content:start;gap:.3rem;padding:.75rem .3rem .8rem;text-align:center;min-width:0}
+.pil>div+div{border-left:1.5px solid var(--dark)}
+.pil i,.ki i{font:900 1.55rem/1 "Noto Serif KR",serif;font-style:normal;width:2.55rem;height:2.55rem;display:grid;place-items:center;border-radius:50%;background:var(--dark);color:#fac600}
+.pil b{font-size:.78rem;font-weight:800;color:var(--brown)}
+.pil span{font-weight:900;font-size:.98rem;line-height:1.3;word-break:keep-all}
+.ki{display:flex;align-items:center;gap:.6rem;margin:.65rem 0 0!important;padding:.55rem .7rem;border:1.5px dashed #b5302a;background:rgba(200,40,30,.05);font-size:1rem!important}
+.ki i{background:#c8281e;color:#fff6e6;width:2.15rem;height:2.15rem;font-size:1.2rem;flex:none}
+.ki b{font-size:.82rem;color:#b5302a;white-space:nowrap}
+.ki span{font-weight:800;line-height:1.35;word-break:keep-all}
+.sco{display:flex;align-items:center;gap:1rem;margin-top:.85rem;padding-top:.85rem;border-top:1.5px solid rgba(58,29,15,.2)}
+.sco .num{flex:none;text-align:center;font-weight:900}
+.sco .num small{display:block;font-size:.76rem;color:var(--brown)}
+.sco .num b{font:900 2.4rem/1 "Noto Serif KR",serif;color:#c8281e;font-variant-numeric:tabular-nums}
+.sco ul{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:.45rem}
+.sco li{display:grid;grid-template-columns:3.3rem 1fr;align-items:center;font-size:.85rem;font-weight:800}
+.sco em{position:relative;height:10px;border-radius:10px;background:rgba(58,29,15,.12);overflow:hidden}
+.sco em::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,#fac600,#e2840b);transform-origin:left;transform:scaleX(var(--v))}
+.fine{margin:.7rem 0 0!important;text-align:right;font-size:.76rem!important;color:var(--brown)}
+.saju.pop .sj-card{animation:tuk 1.3s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes tuk{0%{transform:translateY(-30px) scale(.8);opacity:0}30%{transform:translateY(0) scale(1.035);opacity:1}42%,62%{transform:none}66%{transform:translateX(-4px)}71%{transform:translateX(4px)}76%{transform:translateX(-2px)}82%,100%{transform:none}}
+.saju.pop .stamp{animation:stamp .45s .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stamp{0%{transform:scale(2.8) rotate(-32deg);opacity:0}70%{transform:scale(.92) rotate(-12deg);opacity:.95}100%{transform:scale(1) rotate(-12deg);opacity:.93}}
+.saju.pop .sj-say,.saju.pop .pil>div,.saju.pop .ki,.saju.pop .sco{animation:rise .5s ease both}
+.saju.pop .sj-say{animation-delay:.3s}.saju.pop .pil>div:nth-child(1){animation-delay:.55s}.saju.pop .pil>div:nth-child(2){animation-delay:.7s}.saju.pop .pil>div:nth-child(3){animation-delay:.85s}.saju.pop .ki{animation-delay:1s}.saju.pop .sco{animation-delay:1.05s}
+.saju.pop .sco em::after{animation:fill 1s 1.2s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.saju *{animation:none!important}}
+
+/* 치킨 성향 카드 (bhc) */
+.ptype{padding:1.3rem 1.2rem 1.1rem;text-align:center;background:#fff3c4;border-bottom:2px solid var(--card)}
+.pt-k{margin:0;font-weight:900;color:var(--brown);font-size:1rem;letter-spacing:.04em}
+.ptype h3{margin:.2rem 0 .9rem;font:400 clamp(1.7rem,7.6vw,2.35rem)/1.15 var(--dis);color:var(--dark);word-break:keep-all;text-wrap:balance}
+.pt-roast{position:relative;margin:0 auto;max-width:30em;padding:.85rem .9rem .75rem;background:#fff;border-radius:16px;font-weight:800;font-size:1.05rem;line-height:1.5;word-break:keep-all}
+.pt-roast::before{content:"팩폭 한 줄";position:absolute;top:-.72rem;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:.74rem;font-weight:900;padding:.12rem .65rem;border-radius:99px;white-space:nowrap}
+.pt-tags{margin:.75rem 0 0;font-weight:800;color:var(--brown);font-size:.95rem}
+.pt-match{margin:.3rem 0 0;font-size:.92rem}.pt-match b{color:var(--dark)}
+.pt-btns{display:flex;gap:8px;margin-top:.95rem}.pt-btns .btn{flex:1;padding:.78rem .4rem;font-size:1rem}
+.pt-btns .btn:first-child{background:var(--dark);color:#fff}
+.btn.insta{background:linear-gradient(45deg,#f9a825,#e1306c 55%,#833ab4);color:#fff}
+.pt-tip{margin:.55rem 0 0;font-size:.85rem;color:var(--brown)}
+.sheet{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(20,10,4,.72);animation:fade .2s}
+.sh-in{width:min(100%,400px);max-height:calc(100dvh - 32px);overflow:auto;padding:16px;border-radius:24px;background:var(--bg);text-align:center}
+.sh-in img{display:block;width:auto;max-width:100%;max-height:54dvh;margin:0 auto 10px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sh-in p{margin:.2rem 0 .8rem;font-weight:700;line-height:1.5}.sh-in .btn+.btn{margin-top:8px}
+@keyframes fade{from{opacity:0}}
+/* 복불복 룰렛 (bhc) */
+.b .roulgo{width:min(100%,320px);margin-top:8px;padding:.75rem .5rem;background:var(--red);color:#fff;font-size:1.05rem}
+.slot{margin-top:12px;padding:14px 12px;border-radius:28px;background:var(--brown);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.lamps{display:flex;justify-content:space-between;padding:0 8px 10px}
+.lamps i{width:11px;height:11px;border-radius:50%;background:#ffe27a;box-shadow:0 0 8px #ffe27a}
+.slot.spin .lamps i{animation:lamp .45s infinite alternate}.slot.spin .lamps i:nth-child(even){animation-delay:.22s}
+@keyframes lamp{to{background:#fff;box-shadow:0 0 16px #fff}}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reel b{display:block;margin-bottom:6px;text-align:center;color:#ffe27a;font-weight:900;font-size:.95rem}
+.win{height:136px;overflow:hidden;border-radius:16px;background:#fff;box-shadow:inset 0 9px 10px -7px rgba(0,0,0,.4),inset 0 -9px 10px -7px rgba(0,0,0,.4)}
+.strip{list-style:none;margin:0;padding:0;will-change:transform}
+.strip li{height:136px;display:grid;justify-items:center;align-content:center;gap:5px;padding:6px 4px;text-align:center}
+.strip img{width:80px;height:66px;object-fit:contain}
+.strip i{display:grid;place-items:center;width:58px;height:58px;font-style:normal}.strip i svg{width:54px;height:54px}
+.strip span{font-weight:900;font-size:.86rem;line-height:1.2;word-break:keep-all;color:var(--dark)}
+.strip li.q{font:400 3.4rem/1 var(--dis);color:var(--brown)}
+.strip li.bust{background:#ffe9e6}.strip li.bust i{font:400 1.7rem/1 var(--dis);color:var(--red)}
+.lever{margin-top:14px}
+.slot .chip{display:block;margin:10px auto 0;padding:.5rem 1rem;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.95rem}
+.slot .chip[aria-pressed=true]{background:#fff;color:var(--dark)}
+.rule{margin:14px 0 0;text-align:center;font-weight:700;line-height:1.55}
+.verdict{position:relative;overflow:hidden;margin-top:12px;padding:1.3rem 1.2rem 1.1rem;border-radius:24px;background:#fff;text-align:center}
+.verdict .stamp{font:400 1.55rem/1 var(--dis);top:12px;right:12px}
+.vk{margin:0 70px 0;font-weight:900;color:var(--brown)}
+.verdict h3{margin:.35rem 64px .8rem;font:400 clamp(1.8rem,8vw,2.4rem)/1.15 var(--dis);color:var(--dark);word-break:keep-all}
+.verdict h3 small{display:block;margin-top:.4rem;font:800 1.05rem/1.4 Pretendard,sans-serif;color:var(--brown)}
+.mission{margin:0 0 .65rem;padding:.6rem .8rem;border:2px dashed var(--hero);border-radius:14px;background:#fffbe8;font-weight:800;line-height:1.45}
+.mission b{display:block;font-size:.8rem;color:var(--red)}
+.vq{margin:0 0 .9rem;font-weight:800}
+.verdict .btn+.btn{margin-top:8px}.verdict .sm{margin:.6rem 0 0;font-size:.82rem;color:var(--brown)}
+.verdict.pop{animation:tuk 1s cubic-bezier(.2,.9,.3,1.25) both}
+.verdict.pop .stamp{animation:stamp .45s .3s cubic-bezier(.3,1.4,.5,1) both}
+@media (prefers-reduced-motion:reduce){.verdict,.verdict *,.slot *{animation:none!important;transition:none!important}}

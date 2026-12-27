@@ -25,30 +25,36 @@ function say(t){if(!talk||!window.speechSynthesis)return;try{speechSynthesis.can
 const road=(n,tot,h,p)=>`<div class="route" aria-hidden="true"><i></i><b>도착</b><img src="img/${C.guide.move}.webp" alt="" style="left:${7+n/tot*76}%"></div><div class="board"><h2 tabindex="-1">${h}</h2><p>${p}</p></div>`;
 const duo=(a,k)=>`<div class="duel">${a.map(id=>{const x=by[id];return `<button ${k}="${id}">${pic(x)}<span><strong>${x.n}</strong><em>${x.e}</em><span>${heat(x)}${nw(x)}</span></span></button>`}).join('')}</div>`;
 const tog=k=>`<button class="side" data-side="${k}" aria-pressed="${S.add.includes(k)}"><b>${SD[k][0]}<small>${SD[k][1]}</small></b><u>+${won(SD[k][2])}</u></button>`;
-const order=x=>[x.n+' '+opt(x,S.part)[2],...S.add.map(k=>SD[k][4]||SD[k][0]+' 하나')].join(', ')+' 주세요';
+const order=x=>[x.n+' '+opt(x,S.part)[2],...S.add.map(k=>SD[k][4]||SD[k][0]+' 하나'),...(S.drink?[S.drink+' 하나']:[])].join(', ')+' 주세요';
 const memo=x=>C.memo(x,S.a,opt(x,S.part),S.add);
 const pin='<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M22 54C10 38 3 30 3 20a19 19 0 0 1 38 0c0 10-7 18-19 34z" fill="var(--red)"/><circle cx="22" cy="20" r="8" fill="#fff"/></svg>';
 const icon=o=>ic[o[3]]?`<svg viewBox="0 0 48 48" aria-hidden="true">${ic[o[3]]}</svg>`:o[3]?pic(by[o[3]]):'';
 
 const V={
 home:()=>C.home?C.home():`<section class="duo"><div class="a"><h1 tabindex="-1">${C.title}</h1><p>${C.subtitle}</p><div class="scene"><img class="me" src="img/${C.guide.home}.webp" alt="${C.guide.alt}"><div class="goal">${pin}<img src="img/${C.goal}_s.webp" alt=""></div></div></div>
-<div class="b"><h2>${C.lead[0]}</h2><p>${C.lead[1]}</p><button class="btn hot" data-go="quiz">안내 시작</button><div class="two"><button class="btn" data-go="cup">맛 월드컵</button><button class="btn" data-go="menu">메뉴 한눈에</button></div></div></section>
+<div class="b"><h2>${C.lead[0]}</h2><p>${C.lead[1]}</p><button class="btn hot" data-go="quiz">안내 시작</button><div class="two"><button class="btn" data-go="cup">맛 월드컵</button><button class="btn" data-go="menu">메뉴 한눈에</button></div>${C.roul?'<button class="btn roulgo" data-go="roul">친구끼리 왔다면? 복불복 룰렛</button>':''}</div></section>
 <button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
 quiz(){const q=Q[S.i];return road(S.i,Q.length,q.h,q.g)+`<div class="opts">${q.o.map(o=>`<button class="sign" data-pick="${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${icon(o)}<span><strong>${o[1]}</strong><small>${o[2]}</small></span></button>`).join('')}</div>`},
 confirm:()=>road(Q.length,Q.length,'이 조합이 맞나요?','바꾸고 싶은 건 눌러서 고치세요.')+`<div class="pickset">${Q.map(q=>`<div class="grp"><h3>${q.lab}</h3><div class="chips">${q.o.map(o=>`<button data-set="${q.k}|${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}</div><button class="btn go wide cta" data-run>${C.cta}</button>`,
+roul(){const R=C.roul,r=S.rl,done=r.res&&!r.spin;
+  return `<div class="board"><h2 tabindex="-1">${R.title}</h2><p>${R.lead}</p></div>
+<div class="slot${r.spin?' spin':''}"><div class="lamps" aria-hidden="true">${'<i></i>'.repeat(9)}</div><div class="reels">${['main','side','drink'].map((k,i)=>`<div class="reel"><b>${['메인','사이드','음료'][i]}</b><div class="win"><ul class="strip" data-reel="${k}">${r.res?ritem(k,r.res[k]):'<li class="q">?</li>'}</ul></div></div>`).join('')}</div>
+<button class="btn hot wide lever" data-spin ${r.spin||(r.res&&r.left<1)?'disabled':''}>${r.spin?'두구두구...':!r.res?'룰렛 돌리기!':r.left>0?`다시 돌리기 찬스 (${r.left}번 남음)`:'이제는 승복할 시간!'}</button>${r.res?'':`<button class="chip" data-mild aria-pressed="${r.mild}">매운 메뉴 빼고 돌리기</button>`}</div>
+${done?verdict():`<p class="rule">룰은 딱 하나, <b>결과에 승복하기!</b><br>다시 돌리기 찬스는 한 번뿐이에요.</p>`}`},
 cup(){const w=S.wc,n=w.cur.length;return road(w.done,7,n===2?'결승전이에요':`${n}강 ${w.k/2+1}번째 대결`,'더 먹고 싶은 쪽을 누르세요.')+duo(w.cur.slice(w.k,w.k+2),'data-cup')},
 result(){const x=by[S.r],o=opt(x,S.part),pl=C.plan(x,S.a,o[0]),L=C.LUCK[S.a[C.luckKey]]||C.LUCK.none,tk=(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
   const tot=o[3]+S.add.reduce((s,k)=>s+SD[k][2],0),len=Math.max(...x.n.split(' ').map(w=>w.length)),pair=(pl.sides||[])[0]||(pl.sauces||[])[0];
   return `<article class="res"><div class="arr"><span class="hi"><img src="img/${C.guide.done}.webp" alt="" class="${C.guide.round?'r':''}">${S.from==='menu'?'이런 메뉴예요':'목적지에 도착했습니다!'}</span><div class="food"><img class="${x.lo?'lo':''}" src="img/${x.id}.webp" alt="${x.n} 사진"></div></div>
 <div class="nm"><h2 tabindex="-1" style="--n:${Math.min(23,80/len*C.wide,150/x.n.replace(/ /g,'').length*C.wide).toFixed(1)}vw">${x.n}</h2><p>${x.e}</p>${heat(x)}${nw(x)}</div>
+${persona(tk)}
 <div class="box"><p>${x.d}</p>${x.p.length>1?`<div class="seg">${x.p.map(p=>`<button data-part="${p[0]}" aria-pressed="${p===o}">${p[1]}<br>${won(p[3])}</button>`).join('')}</div>`:''}${pl.note?`<p class="tip">${pl.note}</p>`:''}</div>
 ${pl.sauces?`<div class="box"><h3>소스</h3>${pl.inc?`<p class="inc">기본 포함 · ${pl.inc}</p>`:''}${pl.sauces.map(tog).join('')}</div>`:''}
 <div class="box"><h3>${pl.sideTitle}</h3>${pl.sides.map(tog).join('')}${pl.more&&pl.more.length?`<p class="sub2">함께 추가하면 좋아요</p>${pl.more.map(tog).join('')}`:''}</div>
 ${pl.tips.length?`<div class="box tips"><h3>${pl.tipTitle}</h3><ul>${pl.tips.map(t=>`<li><b>${t[0]}</b>${t[1]}</li>`).join('')}</ul></div>`:''}
 <div class="box"><h3>주문할 때 이렇게 말씀하세요</h3><p class="say">“${order(x)}”</p><div class="sum"><span>예상 금액</span><b>${won(tot)}</b></div>
-${C.app?`<div class="appbox"><a class="btn hot wide app" href="${x.app||C.app.link}"${live?'':' target="_blank" rel="noopener"'} data-app>${C.app.label}</a><p class="sm">${C.app.note}</p><p class="sub2">앱에서 담을 것</p><ol class="cart"><li>${x.n} · ${o[1]}</li>${S.add.map(k=>`<li>${SD[k][0]}</li>`).join('')}</ol></div>`:''}<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
-${S.from==='menu'?'':`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd>${pair?`<dt>행운의 짝꿍</dt><dd>${SD[pair][0]}</dd>`:''}<dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
-<div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 조합 보기</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='quiz'?'처음부터 다시':'30초 PICK 받기'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
+${C.app?`<div class="appbox"><a class="btn hot wide app" href="${x.app||C.app.link}"${live?'':' target="_blank" rel="noopener"'} data-app>${C.app.label}</a><p class="sm">${C.app.note}</p><p class="sub2">앱에서 담을 것</p><ol class="cart"><li>${x.n} · ${o[1]}</li>${S.add.map(k=>`<li>${SD[k][0]}</li>`).join('')}${S.drink?`<li>${S.drink} (음료)</li>`:''}</ol></div>`:''}<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
+${S.from==='menu'?'':C.saju?saju(x,L,tk,pair):`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd>${pair?`<dt>행운의 짝꿍</dt><dd>${SD[pair][0]}</dd>`:''}<dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
+<div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 조합 보기</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':S.from==='roul'?'<button class="btn" data-go="roul">룰렛 다시</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='quiz'?'처음부터 다시':'30초 PICK 받기'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
 <p class="note">${C.note}</p>`},
 menu(){const l=M.filter(x=>S.f==='all'||(x.t[S.f]||0)>=2);
   return `<div class="board" style="margin-bottom:14px"><h2 tabindex="-1">맛으로 찾는 메뉴</h2><p>원하는 맛을 누르세요.</p></div><div class="chips">${[['all','전체'],...Object.entries(T)].map(([k,v])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${v}</button>`).join('')}</div>
@@ -59,23 +65,126 @@ staff(){const s=S.st;if(s.i>=s.q.length){const p=s.ok*20;return `<p class="mk">m
   const q=STAFF[s.q[s.i]];return `<p class="mk">made by J.G</p><div class="board"><p>손님이 이렇게 물어요 (${s.i+1}/5)</p><h2 tabindex="-1">“${q[0]}”</h2></div>${s.p?`<div class="fb"><h3>${s.p===q[1]?'정답이에요! +20점':`정답은 ‘${by[q[1]].n}’입니다`}</h3><p>이렇게 말해 보세요.</p><p class="say">“${q[3]}”</p><button class="btn go" data-nq>${s.i<4?'다음 손님':'결과 보기'}</button></div>`:`<div class="list q">${s.o.map(k=>`<button class="row" data-ans="${k}">${pic(by[k])}<span><strong>${by[k].n}</strong></span></button>`).join('')}</div>`}`}
 };
 function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='confirm'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
-  if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
-// 결과가 나올 때 캐릭터가 내려와 마법가루를 뿌리는 연출 (data.js의 reveal이 있을 때만, 움직임 줄이기 설정이면 건너뜀)
-function sprinkle(){const R=C.reveal,host=app.querySelector('.arr');if(!R||!host||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cv=document.createElement('canvas'),me=new Image(),bub=document.createElement('span');cv.className='dust';me.className='sprinkler';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub';bub.textContent=R.text;host.append(cv,me,bub);
+  if(S.v==='result')sajuWatch();if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
+// 결과가 나올 때의 연출 (data.js의 reveal이 있을 때만, 움직임 줄이기 설정이면 건너뜀)
+// bhc: 캐릭터가 내려와 마법가루를 뿌림 / 큰맘(type:'steam'): 그릇에서 김이 모락모락 오르고 고양이가 인사
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sprinkle(){const R=C.reveal,host=app.querySelector('.arr'),x=by[S.r];if(!R||!host||RM())return;
+  if(R.type==='steam')return x.cold?0:steam(R,host);
+  const me=new Image(),bub=document.createElement('span');me.className='sprinkler';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub';bub.textContent=R.text;
+  powder(host,R.colors,(add,t,W)=>{if(t>250&&t<1450)for(let i=0;i<7;i++){const top=Math.random()<.35;add(top?Math.random()*W:W/2+(Math.random()-.5)*110,top?-6:150+Math.random()*10,Math.random()<.16)}},2900,[me,bub])}
+// 가루 입자 공통 엔진: host 위에 canvas를 깔고 emit(add,t,W,H)로 입자를 만들고, dur(ms) 뒤에 함께 붙인 요소까지 정리
+function powder(host,colors,emit,dur,extra=[]){const cv=document.createElement('canvas');cv.className='dust';host.append(cv,...extra);
   const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
   const P=[],t0=performance.now();let last=t0;
-  const add=(x,y,star)=>P.push({x,y,vx:(Math.random()-.5)*(star?1.6:3.2),vy:Math.random()*1.5+(star?.3:1),s:star?4+Math.random()*5:1.2+Math.random()*2.6,c:R.colors[Math.random()*R.colors.length|0],a:1,star,ph:Math.random()*6});
-  function frame(now){if(!cv.isConnected)return;const t=now-t0,dt=Math.min(3,(now-last)/16.7);last=now;
-    if(t>250&&t<1450)for(let i=0;i<7;i++){const top=Math.random()<.35;add(top?Math.random()*W:W/2+(Math.random()-.5)*110,top?-6:150+Math.random()*10,Math.random()<.16)}
+  const add=(x,y,star,vx,vy)=>P.push({x,y,vx:vx??(Math.random()-.5)*(star?1.6:3.2),vy:vy??Math.random()*1.5+(star?.3:1),s:star?4+Math.random()*5:1.2+Math.random()*2.6,c:colors[Math.random()*colors.length|0],a:1,star,ph:Math.random()*6});
+  function frame(now){if(!cv.isConnected)return;const t=now-t0,dt=Math.min(3,(now-last)/16.7);last=now;emit(add,t,W,H);
     g.clearRect(0,0,W,H);
-    for(const p of P){p.vy+=.045*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.995;if(t>1500)p.a-=.012*dt;if(p.a<=0)continue;g.globalAlpha=Math.max(0,p.a);g.fillStyle=g.strokeStyle=p.c;
+    for(const p of P){p.vy+=.045*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.99;if(t>dur-1400)p.a-=.012*dt;if(p.a<=0)continue;g.globalAlpha=Math.max(0,p.a);g.fillStyle=g.strokeStyle=p.c;
       if(p.star){const k=p.s*(.6+.4*Math.sin(t/90+p.ph));g.lineWidth=1.6;g.beginPath();g.moveTo(p.x-k,p.y);g.lineTo(p.x+k,p.y);g.moveTo(p.x,p.y-k);g.lineTo(p.x,p.y+k);g.stroke()}
       else{g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}
-    g.globalAlpha=1;if(t<2900)requestAnimationFrame(frame);else{cv.remove();me.remove();bub.remove()}}
+    g.globalAlpha=1;if(t<dur)requestAnimationFrame(frame);else{cv.remove();extra.forEach(e=>e.remove())}}
   requestAnimationFrame(frame)}
+// 사주풀이 운세 카드 (data.js의 saju가 있을 때). 화면에 보이면 1.5초쯤 '운세 보는 중' 뒤에 툭 튀어나오며 가루가 터짐
+function saju(x,L,tk,pair){const J=C.saju,d=new Date(),day=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`,
+  h=[...(d.toDateString()+x.id+(S.a[C.luckKey]||''))].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),sc=82+h%18,lv=i=>.6+((h>>>(i*4+3))%5)/10,open=S.fo===S.r||RM();
+  return `<section class="box luck saju${open?' open':''}" data-saju aria-live="polite">
+<div class="sj-wait"><img src="img/${J.seer}.webp" alt=""><span class="orb"></span><p>${J.wait}<i>.</i><i>.</i><i>.</i></p></div>
+<div class="sj-card"><div class="sj-hd"><img class="seer" src="img/${J.seer}.webp" alt=""><div><small>${J.who}</small><h3>${J.title}</h3><span class="day">${day}</span></div><b class="stamp" role="img" aria-label="${J.stampLabel}">${J.stamp}<small>${J.stampSub}</small></b></div>
+<p class="sj-say">${L[0]}</p>
+<div class="pil"><div><i aria-hidden="true">味</i><b>행운의 맛</b><span>${T[tk]}</span></div><div><i aria-hidden="true">伴</i><b>행운의 짝꿍</b><span>${pair?SD[pair][0]:'콜라 한 잔'}</span></div><div><i aria-hidden="true">時</i><b>먹기 좋은 때</b><span>${L[2]||'지금 바로'}</span></div></div>
+<p class="ki"><i aria-hidden="true">忌</i><b>피할 것</b><span>${L[1]}</span></p>
+<div class="sco"><div class="num"><small>오늘의 맛운</small><b data-n="${sc}">${sc}</b>점</div><ul>${J.bars.map((n,i)=>`<li><span>${n}</span><em style="--v:${lv(i)}"></em></li>`).join('')}</ul></div>
+<p class="fine">${J.fine}</p></div></section>`}
+function sajuWatch(){const el=app.querySelector('[data-saju]');if(!el||el.classList.contains('open'))return;const go=()=>setTimeout(()=>sajuOpen(el),1500);
+  if(!window.IntersectionObserver)return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{threshold:.5});io.observe(el)}
+function sajuOpen(el){if(!el.isConnected||el.classList.contains('open'))return;S.fo=S.r;el.classList.add('open','pop');chime();
+  const n=el.querySelector('[data-n]'),N=+n.dataset.n,t0=performance.now()+1100;n.textContent='0';
+  (function up(now){const k=Math.min(1,Math.max(0,(now-t0)/800));n.textContent=Math.round(N*(1-(1-k)**3));if(k<1&&n.isConnected)requestAnimationFrame(up)})(t0);
+  const cols=(C.reveal&&C.reveal.colors)||['#fff','#ffe27a','#fac600'];
+  powder(el,cols,(add,t,W)=>{if(t<40)for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*5;add(W/2+(Math.random()-.5)*60,90,Math.random()<.2,Math.cos(a)*v,Math.sin(a)*v-2.5)}
+    if(t>80&&t<1000)for(let i=0;i<3;i++)add(Math.random()*W,-6,Math.random()<.2)},2700);
+  say(`${C.saju.title}. ${el.querySelector('.sj-say').textContent}`)}
+// MBTI처럼 보는 치킨 성향 카드 (data.js의 persona가 있을 때, 질문·월드컵으로 고른 결과에만)
+const tkOf=x=>(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
+const ptags=tk=>{const G=C.persona.tags;return [G.taste[tk],G.ppl[S.a.ppl],G.when[S.a.when]].filter(Boolean).join(' ')};
+function pinfo(tk){const P=C.persona,p=P[tk]||P.sweet;return {name:p[0],roast:p[2][S.a.when]||p[2].none,match:P[p[1]][0]}}
+function persona(tk){if(!C.persona||!(S.from==='quiz'||S.from==='cup'))return'';const P=C.persona,i=pinfo(tk);
+  return `<section class="ptype"><p class="pt-k">[${P.tag}]</p><h3>${i.name}</h3><p class="pt-roast">${i.roast}</p><p class="pt-tags">${ptags(tk)}</p><p class="pt-match">찰떡궁합 <b>${i.match}</b></p><div class="pt-btns"><button class="btn" data-card="save">이미지 저장</button><button class="btn insta" data-card="story">인스타 스토리 공유</button></div><p class="pt-tip">같이 온 친구도 해 보고 궁합을 맞춰 보세요!</p></section>`}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function wrapT(g,t,mw){const out=[];let line='';for(const w of t.split(' ')){const s=line?line+' '+w:w;if(g.measureText(s).width<=mw){line=s;continue}if(line)out.push(line);line=w;while(g.measureText(line).width>mw){let k=line.length;while(k>1&&g.measureText(line.slice(0,k)).width>mw)k--;out.push(line.slice(0,k));line=line.slice(k)}}if(line)out.push(line);return out}
+function pillT(g,cx,cy,t,px,wt,fg,bg){g.font=`${wt} ${px}px Pretendard`;const w=g.measureText(t).width+px*1.5,h=px*1.75;rr(g,cx-w/2,cy-h/2,w,h,h/2);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.textBaseline='middle';g.fillText(t,cx,cy+px*.06);g.textBaseline='alphabetic'}
+// 인스타 스토리 크기(1080×1920) 카드 그림. 위·아래 250px쯤은 스토리 화면 글자에 가려서 중요한 내용은 가운데에 둠
+async function makeCard(){const P=C.persona,x=by[S.r],tk=tkOf(x),i=pinfo(tk),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  try{await Promise.all([document.fonts.load('100px "Black Han Sans"',i.name),document.fonts.load('800 50px Pretendard',i.roast)])}catch(e){}
+  const [me,food,qr]=await Promise.all([loadImg(`img/${C.guide.home}.webp`),loadImg(`img/${x.id}.webp`),loadImg('img/qr.png')]);
+  const Y='#fac600',D='#3a1d0f',B='#865d39';g.fillStyle='#fdf6e0';g.fillRect(0,0,W,H);g.textAlign='center';
+  rr(g,60,180,960,1010,110);g.fillStyle=Y;g.fill();
+  g.fillStyle=D;g.font='70px "Black Han Sans"';g.fillText('오늘의 bhc PICK',W/2,298);
+  pillT(g,W/2,372,P.ask,38,800,'#fff',D);
+  g.fillStyle=B;g.font='800 44px Pretendard';g.fillText(`[${P.tag}]`,W/2,480);
+  let px=108,ls;do{g.font=`${px}px "Black Han Sans"`;ls=wrapT(g,i.name,W-190);px-=6}while(ls.length>2&&px>60);
+  g.fillStyle=D;ls.forEach((l,k)=>g.fillText(l,W/2,592+k*(px+18)));
+  if(food){const s=Math.min(600/food.width,275/food.height),w=food.width*s,h=food.height*s;g.drawImage(food,W/2-w/2+60,1020-h,w,h)}
+  if(me){const h=250,w=me.width*h/me.height;g.drawImage(me,92,1180-h,w,h)}
+  pillT(g,W/2+80,1090,`내 PICK · ${x.n}`,44,900,Y,D);
+  pillT(g,W/2,1262,'팩폭 한 줄',32,900,'#fff','#d3281c');
+  g.fillStyle=D;g.font='800 50px Pretendard';const rl=wrapT(g,i.roast,W-200).slice(0,3);rl.forEach((l,k)=>g.fillText(l,W/2,1345+k*68));let y=1345+(rl.length-1)*68+80;
+  g.fillStyle=B;g.font='800 40px Pretendard';g.fillText(ptags(tk),W/2,y);
+  g.fillStyle=D;g.font='700 36px Pretendard';g.fillText(`찰떡궁합 · ${i.match}`,W/2,y+58);
+  y=Math.min(y+94,1600);rr(g,90,y,900,136,28);g.fillStyle='#fff';g.fill();
+  if(qr)g.drawImage(qr,108,y+12,112,112);g.textAlign='left';g.fillStyle=D;g.font='900 42px Pretendard';g.fillText(P.share,246,y+60);g.fillStyle=B;g.font='700 34px Pretendard';g.fillText(P.url,246,y+108);
+  return new Promise(r=>cv.toBlob(r,'image/png'))}
+// 이미지 저장 / 인스타 스토리 공유: 휴대폰 공유 창이 되면 바로 공유, 안 되면 이미지를 띄워 길게 눌러 저장하게 안내
+async function cardGo(kind,b){const l=b.textContent;b.disabled=true;b.textContent='카드 만드는 중...';
+  try{const blob=await makeCard(),file=new File([blob],'bhc 치킨성향.png',{type:'image/png'});
+    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${C.persona.share} #오늘의bhcPICK https://${C.persona.url}`});return}catch(e){if(e.name==='AbortError')return}}
+    sheet(URL.createObjectURL(blob),kind)}catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요.')}finally{b.disabled=false;b.textContent=l}}
+function sheet(url,kind){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','치킨 성향 카드');
+  d.innerHTML=`<div class="sh-in"><img src="${url}" alt="나의 치킨 성향 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올려 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><a class="btn hot wide" href="${url}" download="bhc 치킨성향.png">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
+  const close=()=>{d.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()});addEventListener('keydown',esc);document.body.append(d);d.querySelector('[data-close]').focus()}
+// 복불복 룰렛: 메인·사이드·음료 세 칸이 차례로 멈추고, 승복 도장 + 오늘의 미션
+const ICON={side:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 17h22l-3 19H12z" fill="#d3281c"/><path d="M12 17 10 5h3l2 12m3 0V3h3v14m3 0 2-12 3 1-2 11m3 0 3-8 3 1-3 7" fill="#fac600" stroke="#c98c00" stroke-width="1.2"/></svg>',drink:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12h18l-2 24H13z" fill="#fff" stroke="#3a1d0f" stroke-width="2.5"/><path d="M12.6 19h14.8l-1.3 15H13.9z" fill="#5a2d16"/><path d="m21 12 5-9" stroke="#d3281c" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9" width="22" height="4.5" rx="2" fill="#3a1d0f"/></svg>'};
+function ritem(k,v){const R=C.roul;if(k==='main'){const x=by[v];return `<li><img src="img/${x.id}_s.webp" alt=""><span>${x.n}</span></li>`}
+  const bust=k==='side'?v===R.bust:!!R.drinks[v][2],t=k==='side'?(bust?'꽝! 치킨무만':SD[v][0]):R.drinks[v][0];return `<li class="${bust?'bust':''}"><i>${bust?'꽝':ICON[k]}</i><span>${t}</span></li>`}
+function verdict(){const r=S.rl,R=C.roul,x=by[r.res.main],sd=r.res.side,dr=R.drinks[r.res.drink];
+  return `<section class="verdict${r.pop?' pop':''}" aria-live="polite"><b class="stamp" role="img" aria-label="결과에 승복">승복<small>확정</small></b><p class="vk">오늘의 복불복 결과</p><h3>${x.n}<small>+ ${sd===R.bust?'치킨무 (꽝)':SD[sd][0]} + ${dr[0]}</small></h3><p class="mission"><b>오늘의 미션</b>${r.mission}</p><p class="vq">“결과에 승복합니다!” 다 같이 외치고 시작하기</p><button class="btn go wide" data-roulgo>이 조합으로 주문 보기</button><button class="btn wide plain" data-roulnew>새 판 시작하기</button><p class="sm">${R.note}</p></section>`}
+function spin(){const R=C.roul,r=S.rl;if(r.spin||(r.res&&r.left<1))return;if(r.res)r.left--;
+  const pick=a=>a[Math.random()*a.length|0],pool=M.filter(x=>!r.mild||x.heat<2).map(x=>x.id),dk=R.drinks.map((_,j)=>j),bustD=dk.filter(j=>R.drinks[j][2]),okD=dk.filter(j=>!R.drinks[j][2]);
+  r.res={main:pick(pool),side:pick(R.sides),drink:bustD.length&&Math.random()<.1?pick(bustD):pick(okD)};r.mission=pick(R.missions);r.spin=true;r.pop=false;draw(false);
+  const T=RM()?[0,0,0]:[1700,2300,2900];
+  if(T[2]){['main','side','drink'].forEach((k,i)=>{const ul=app.querySelector(`[data-reel="${k}"]`),src=k==='main'?pool:k==='side'?R.sides:dk,seq=[...Array(16+i*6)].map(()=>pick(src));seq.push(r.res[k]);ul.innerHTML=seq.map(v=>ritem(k,v)).join('');
+      const h=ul.parentElement.clientHeight;ul.style.transition='none';ul.style.transform='translateY(0)';ul.offsetHeight;ul.style.transition=`transform ${T[i]}ms cubic-bezier(.15,.7,.2,1)`;ul.style.transform=`translateY(${-(seq.length-1)*h}px)`;setTimeout(()=>tick(1),T[i])});
+    let dl=55;const t0=performance.now();(function loop(){if(performance.now()-t0>T[2]-150)return;tick(0);dl*=1.06;setTimeout(loop,dl)})()}
+  setTimeout(()=>{r.spin=false;r.pop=true;draw(false);const v=app.querySelector('.verdict');if(v){v.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'});chime();if(!RM())powder(v,(C.reveal&&C.reveal.colors)||['#fff','#fac600'],(add,t,W)=>{if(t<40)for(let n=0;n<60;n++){const a=Math.random()*Math.PI*2,s=2+Math.random()*5;add(W-60,50,Math.random()<.2,Math.cos(a)*s,Math.sin(a)*s-2)}},2400);say(`오늘의 복불복 결과. ${v.querySelector('h3').textContent}. 결과에 승복하세요!`)}setTimeout(()=>{r.pop=false},1600)},T[2]+250)}
+function tick(big){try{if(!music||!ctx||ctx.state!=='running')return;const t=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();o.type='triangle';o.frequency.value=big?330:1100;v.gain.setValueAtTime(big?.06:.025,t);v.gain.exponentialRampToValueAtTime(.0001,t+(big?.12:.04));o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.15)}catch(e){}}
+// 운세가 나올 때 '띠링' 짧은 소리 (배경음이 켜져 있을 때만, 아주 작게)
+function chime(){try{if(!music||!ctx||ctx.state!=='running')return;const t=ctx.currentTime;[[1318.5,0],[1760,.11]].forEach(([f,d])=>{const o=ctx.createOscillator(),v=ctx.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t+d);v.gain.linearRampToValueAtTime(.07,t+d+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d+.6);o.connect(v).connect(ctx.destination);o.start(t+d);o.stop(t+d+.65)})}catch(e){}}
+// 김 연출: 그릇 윗면의 몇 줄기에서 부드러운 김 덩어리가 물결치듯 올라가며 퍼지고 사라짐 (사진이 다 뜬 뒤 위치를 잼)
+function steam(R,host){const food=host.querySelector('.food img');if(!food)return;let on=0;
+  const run=()=>{if(on++||!food.isConnected)return;
+  const cv=document.createElement('canvas'),me=new Image(),bub=document.createElement('span');cv.className='dust steam';me.className='steamer';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub sb';bub.textContent=R.text;host.append(cv,me,bub);
+  const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+  const hr=host.getBoundingClientRect(),fr=food.getBoundingClientRect(),fx=fr.left-hr.left,fy=fr.top-hr.top,fw=fr.width,fh=fr.height||W*.5;
+  const sp=(c0,c1)=>{const o=document.createElement('canvas');o.width=o.height=64;const q=o.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c0);r.addColorStop(.45,c1);r.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=r;q.fillRect(0,0,64,64);return o};
+  const white=sp('rgba(255,255,255,1)','rgba(255,255,255,.45)'),shade=sp('rgba(120,90,60,.5)','rgba(120,90,60,.14)');
+  const n=Math.max(3,Math.min(5,Math.round(fw/70))),cols=[...Array(n)].map((_,i)=>({x:fx+fw*(.22+.56*(i+.5)/n)+(Math.random()-.5)*14,y:fy+fh*(.2+Math.random()*.1),w:2.2+Math.random()*1.2,ph:Math.random()*6,a:8+Math.random()*8}));
+  const P=[],t0=performance.now(),END=4300;let last=t0,acc=0;
+  function frame(now){if(!cv.isConnected)return;const t=now-t0,dt=Math.min(50,now-last);last=now;
+    if(t>120&&t<3000){acc+=dt*.07;while(acc>=1){acc--;const c=cols[Math.random()*n|0];P.push({c,te:t,x0:c.x+(Math.random()-.5)*16,y0:c.y+(Math.random()-.5)*8,life:1800+Math.random()*900,v:.06+Math.random()*.03,s0:6+Math.random()*6,gr:.02+Math.random()*.016,pk:.2+Math.random()*.16})}}
+    g.clearRect(0,0,W,H);const fade=t>3200?Math.max(0,1-(t-3200)/1000):1;
+    for(let i=P.length-1;i>=0;i--){const p=P[i],age=t-p.te;if(age>p.life){P.splice(i,1);continue}
+      const k=age/p.life,s=p.s0+age*p.gr,y=p.y0-age*p.v,x=p.x0+p.c.a*(.25+k)*Math.sin(p.c.w*t/1000-age/260+p.c.ph),al=Math.sin(Math.PI*k)**1.4*p.pk*fade;
+      if(y<fy+fh*.12){g.globalAlpha=al*.22*Math.min(1,(fy+fh*.12-y)/40);g.drawImage(shade,x-s*1.1,y-s*1.1+3,s*2.2,s*2.2)}
+      g.globalAlpha=al;g.drawImage(white,x-s,y-s,s*2,s*2)}
+    g.globalAlpha=1;if(t<END)requestAnimationFrame(frame);else{cv.remove();me.remove();bub.remove()}}
+  requestAnimationFrame(frame)};
+  food.complete&&food.naturalWidth?run():(food.addEventListener('load',run,{once:true}),setTimeout(run,900))}
 function voiceNow(){const x=by[S.r];say(S.v==='home'?C.hello:S.v==='quiz'?Q[S.i].g+' '+Q[S.i].h:S.v==='result'?`목적지에 도착했습니다. ${x.n}, ${x.e} 입니다.`:app.querySelector('h2')?.textContent||'')}
 function go(v){const f=S.f;S=fresh();S.v=v;if(v==='menu')S.f=f;
+  if(v==='roul')S.rl={res:null,left:1,mild:false,spin:false};
   if(v==='cup')S.wc={cur:shuf(M.filter(x=>!x.nocup).map(x=>x.id)).slice(0,8),k:0,win:[],done:0};
   if(v==='staff'){S.st={q:shuf(STAFF.map((_,i)=>i)).slice(0,5),i:0,ok:0,p:null};S.st.o=shuf(STAFF[S.st.q[0]][2])}
   const h=v==='menu'||v==='staff'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
@@ -94,6 +203,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if('run'in d){if(Q.some(q=>!S.a[q.k]))return;S.rk=rank(S.a);arrive(S.rk[0],'quiz')}
   else if('next'in d){const p=S.rk.slice(0,6);arrive(p[(p.indexOf(S.r)+1)%p.length],'quiz')}
   else if(d.cup){const w=S.wc;w.win.push(d.cup);w.k+=2;w.done++;if(w.k>=w.cur.length){w.cur=w.win;w.win=[];w.k=0}if(w.cur.length===1)arrive(w.cur[0],'cup');else draw()}
+  else if('spin'in d)spin();
+  else if('mild'in d){S.rl.mild=!S.rl.mild;draw(false);app.querySelector('[data-mild]')?.focus()}
+  else if('roulnew'in d){S.rl={res:null,left:1,mild:S.rl.mild,spin:false};draw()}
+  else if('roulgo'in d){const r=S.rl,dr=C.roul.drinks[r.res.drink];S.r=r.res.main;S.from='roul';S.v='result';S.a={};S.part=C.pickOpt(by[S.r],S.a);S.add=[r.res.side];S.drink=dr[2]?'':dr[0];draw()}
+  else if(d.card)cardGo(d.card,b);
   else if(d.part){S.part=d.part;keep('part',d.part)}
   else if(d.side){const g=SD[d.side][3];S.add=S.add.includes(d.side)?S.add.filter(k=>k!==d.side):[...S.add.filter(k=>!g||SD[k][3]!==g),d.side];keep('side',d.side)}
   else if(d.f){S.f=d.f;keep('f',d.f)}

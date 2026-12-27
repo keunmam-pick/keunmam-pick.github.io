@@ -14,6 +14,7 @@ home:()=>`<section class="kh">
 <button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
 guide:{home:'k_guide',move:'k_guide_s',done:'k_head',round:1,alt:'길을 안내하는 큰맘할매순대국 캐릭터'},goal:'sundae',wide:1,site:null,
 hello:'오늘의 큰맘 픽. 안내 시작을 눌러 주세요.',cta:'오늘 한 그릇 추천',tasteKey:'goal',luckKey:'goal',luckTitle:'재미로 보는 오늘의 밥상 운세',
+reveal:{type:'steam',img:'k_guide_s',text:'모락모락~ 뜨끈하게 나왔어요!'},
 note:'매장별 조리 구성·원산지·재고 상황에 따라 일부 메뉴나 곁들임 제공이 다를 수 있습니다. 메뉴 사진은 연출된 이미지입니다. 알레르기가 있으면 주문 전에 매장에 확인해 주세요.',
 HEAT:['안 매운 편','살짝 얼큰','얼큰해요'],
 T:{hang:'해장·얼큰',meal:'든든한 한 끼',share:'반주·안주',pack:'포장·쟁여두기',new:'신메뉴'},
@@ -66,7 +67,7 @@ M:[
 {id:'modum',side:1,nocup:1,n:'모둠순대',e:'두 가지 순대를 한 접시에',d:'토종순대와 부추고기순대를 함께 담았어요.',p:ml(9000,13000),heat:0,t:{share:2,pack:3},f:'sundae'},
 {id:'buchu',side:1,nocup:1,n:'부추고기순대',e:'부추와 고기로 채운 순대',d:'부추와 고기가 들어 담백해요.',p:ml(9000,12000),heat:0,t:{share:1,pack:2},f:'sundae'},
 {id:'tojong',side:1,nocup:1,n:'토종순대',e:'속이 꽉 찬 전통 순대',d:'진한 맛의 전통 순대예요.',p:ml(8000,11000),heat:0,t:{share:1,pack:2},f:'sundae'},
-{id:'pyeon',side:1,nocup:1,n:'편육',e:'얇게 썬 차가운 돼지고기',d:'쫀득하게 눌러 얇게 썬 고기예요.',p:ml(8000,11000),heat:0,t:{share:1,pack:2},f:'meat'}],
+{id:'pyeon',side:1,nocup:1,cold:1,n:'편육',e:'얇게 썬 차가운 돼지고기',d:'쫀득하게 눌러 얇게 썬 고기예요.',p:ml(8000,11000),heat:0,t:{share:1,pack:2},f:'meat'}],
 // 곁들임: [이름, 설명, 가격, 묶음(같은 묶음은 하나만), 주문할 때 말]
 SD:{setb:['정식세트 · 부추고기순대','식사에 순대 8조각을 더해요',5000,'set','정식세트로 부추고기순대 추가'],setp:['정식세트 · 편육','식사에 편육 10조각을 더해요',5000,'set','정식세트로 편육 추가'],
  modumM:['모둠순대 (중)','토종순대와 부추고기순대',9000,'','모둠순대 중 하나'],modumL:['모둠순대 (대)','토종순대와 부추고기순대',13000,'','모둠순대 대 하나'],pyeonM:['편육 (중)','얇게 썬 돼지고기',8000,'','편육 중 하나'],msuyuk:['순대모둠수육','순대와 수육을 한 접시에',25000,'','순대모둠수육 하나'],
