@@ -55,7 +55,13 @@ dialog h3{font-size:1.4rem;font-weight:900}dialog ol{padding-left:1.3rem;margin:
 .sign>span{padding:.4rem .4rem .8rem;display:block}.sign strong{display:block;font-size:1.4rem;font-weight:900;line-height:1.2}.sign small{font-size:.98rem;display:block;margin-top:.1rem;color:var(--brown);font-weight:600}
 .sign .ph{height:clamp(92px,27vw,150px);display:flex;align-items:flex-end;justify-content:center;padding:10px 10px 0}.sign .ph img{max-height:100%;width:auto;object-fit:contain}
 .sign svg{width:62px;height:62px;margin:.9rem auto 0;fill:none;stroke:var(--brown);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.pg .sign{min-height:9.5rem}.pg .sign strong{font-size:1.5rem}
+.opts>:last-child:nth-child(odd){grid-column:1/-1}.sign[aria-pressed=true]{box-shadow:0 0 0 4px var(--hero)}
+.pickset{display:grid;gap:12px;margin-top:14px}.grp{background:#fff;border-radius:28px;padding:1rem 1.2rem 1.1rem}.grp h3{font-size:1.1rem;font-weight:900;margin-bottom:.55rem}.grp .chips button{background:var(--card);font-size:1.05rem;min-height:46px}.grp .chips [aria-pressed=true]{background:var(--brown);color:#fff}
+.cta{margin-top:16px;min-height:4rem;font-size:1.4rem}
+.tip{margin-top:.8rem;background:var(--soft);border-radius:16px;padding:.6rem .9rem;font-weight:700;font-size:1.02rem}
+.inc{font-weight:700;color:var(--brown);margin-bottom:.2rem}.sub2{margin-top:1rem;font-weight:800;font-size:.98rem}
+.tips ul{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}.tips li{font-size:1.06rem;line-height:1.55}.tips li b{display:block;font-size:.9rem;font-weight:900;color:var(--brown)}
+.memo{margin:.5rem 0 .2rem;background:var(--soft);border-radius:14px;padding:.6rem .8rem;font-size:.92rem;line-height:1.5;color:var(--ink);word-break:break-all}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;position:relative}
 .duel button{background:#fff;border-radius:34px;overflow:hidden;padding:0;text-align:center;display:flex;flex-direction:column;transition:transform .12s;}
 .ph{flex:none}

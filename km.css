@@ -52,3 +52,4 @@ body.km[data-v=home] #brand{display:none}
 .km .box+.box{border-top-color:#ece4d9}.km .heat.h0{background:#f1e9dd}
 .km .score{font-weight:900;letter-spacing:-.04em}
 .km .plain{border-color:#e2d9cd!important}
+.km .grp,.km .tip,.km .memo{border-radius:0}.km .grp{border:1px solid #e2d9cd}.km .grp .chips button{background:#fff}.km .grp .chips [aria-pressed=true]{background:#000;color:#fff;border-color:#000}.km .tips li b{color:var(--brown)}

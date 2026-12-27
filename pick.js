@@ -1,44 +1,54 @@
-/* 메뉴 PICK 공통 엔진 (made by J.G). 메뉴와 문구는 data.js에서 고칩니다. */
+/* 메뉴 PICK 공통 엔진 (made by J.G). 메뉴·문구·추천 규칙은 data.js에서 고칩니다.
+   흐름: 첫 화면 → 질문(Q) 한 단계씩 → 조합 확인(눌러서 고치기) → 추천 결과 → 다른 조합 보기 */
 {
-const C=PICK,{M,Q,SD,SR,LUCK,STAFF,SUBS,HEAT,T}=C,by=Object.fromEntries(M.map(x=>[x.id,x]));
+const C=PICK,{M,Q,SD,STAFF,SUBS,HEAT,T}=C,by=Object.fromEntries(M.map(x=>[x.id,x]));
 const $=s=>document.querySelector(s),app=$('#app'),won=n=>n.toLocaleString('ko-KR')+'원';
-const ic={sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',moon:'<path d="M36 29A15 15 0 0 1 20 11a14 14 0 1 0 16 18zM30 9h8l-8 9h8"/>',bolt:'<path d="M27 5L12 27h11l-3 16 16-23H25z"/>',bowl:'<path d="M6 23h36c0 10-7 17-18 17S6 33 6 23zM17 16c-3-4 3-5 0-9M25 16c-3-4 3-5 0-9M33 16c-3-4 3-5 0-9"/>',cup:'<path d="M9 19h24v11a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30zM33 22h4a5 5 0 0 1 0 11h-4M17 13c-2-3 2-4 0-7M25 13c-2-3 2-4 0-7"/>',star:'<path d="M24 5l6 12 13 2-9.5 9 2.3 13L24 35l-11.8 6 2.3-13L5 19l13-2z"/>',snow:'<path d="M24 5v38M8 14l32 20M40 14L8 34M19 8l5 5 5-5M19 40l5-5 5 5"/>'};
+const ic={sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',
+moon:'<path d="M36 29A15 15 0 0 1 20 11a14 14 0 1 0 16 18zM30 9h8l-8 9h8"/>',
+cup:'<path d="M9 19h24v11a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30zM33 22h4a5 5 0 0 1 0 11h-4M17 13c-2-3 2-4 0-7M25 13c-2-3 2-4 0-7"/>',
+user1:'<circle cx="24" cy="15" r="7"/><path d="M11 41c0-8 6-13 13-13s13 5 13 13"/>',
+user2:'<circle cx="17" cy="16" r="6"/><path d="M5 40c0-7 5-11 12-11s12 4 12 11"/><circle cx="32" cy="14" r="5"/><path d="M31 27c7 0 12 4 12 11"/>',
+user3:'<circle cx="24" cy="13" r="5.5"/><circle cx="11" cy="18" r="4.5"/><circle cx="37" cy="18" r="4.5"/><path d="M14 41c0-7 4-12 10-12s10 5 10 12M3 39c0-6 3-10 8-10M45 39c0-6-3-10-8-10"/>',
+beer:'<path d="M12 15h20v23a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4zM32 20h4a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-4M12 15c-1-4 3-7 7-6 2-3 7-3 9 0 4-1 7 2 4 6M18 23v13M26 23v13"/>',
+family:'<circle cx="17" cy="12" r="6"/><path d="M6 42V31c0-6 5-10 11-10s11 4 11 10v11"/><circle cx="35" cy="22" r="4.5"/><path d="M28 42v-6c0-4 3-7 7-7s7 3 7 7v6"/>',
+pepper:'<path d="M30 11c-1-3 0-5 2-6M31 13c6 1 9 6 7 12-3 9-13 16-24 18-3 1-4-2-2-4 8-5 12-11 13-20 1-4 3-6 6-6z"/>'};
 const fresh=()=>({v:'home',i:0,a:{},r:null,rk:[],part:null,add:[],f:'all',wc:null,st:null,from:''});
 let S=fresh(),talk=false,big=false,bip=window.__bip||null;
 const heat=x=>`<span class="heat h${x.heat}">${HEAT[x.heat]}</span>`,nw=x=>x.nw?' <span class="new">NEW</span>':'';
 const pic=(x,l)=>`<span class="ph"><img src="img/${x.id}${l?'':'_s'}.webp" alt="" class="${x.lo?'lo':''}"></span>`;
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const opt=(x,k)=>x.p.find(o=>o[0]===k)||x.p[0];
-
-function rank(a){
-  const near=(s,v)=>{const k=s.split(' ').indexOf(v);return k<0?0:3-k*.5};
-  // 맛이 가장 중요하고, 기분과 나이대는 순서를 정하는 데 씁니다. 약간의 무작위로 할 때마다 다른 후보도 나옵니다.
-  const sc=x=>{let s=x.t[a.taste]?x.t[a.taste]*8+Math.random()*4:-99;
-    s+=near(x.m,a.mood)+near(x.a,a.age);if(a.age==='family')s-=x.heat*4;return s+C.fit(x,a)};
-  return M.map(x=>[sc(x),x.id]).sort((p,q)=>q[0]-p[0]).map(p=>p[1]);
-}
+const topT=x=>Object.entries(x.t).filter(e=>e[0]!=='new').sort((p,q)=>q[1]-p[1])[0][0];
+// 점수는 data.js의 score가 정하고, 약간의 무작위로 할 때마다 다른 후보도 나오게 합니다.
+const rank=a=>M.map(x=>[C.score(x,a)+Math.random()*5,x.id]).sort((p,q)=>q[0]-p[0]).map(p=>p[1]);
 function say(t){if(!talk||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;gainTo(DUCK);u.onend=u.onerror=()=>gainTo(VOL);speechSynthesis.speak(u)}catch(e){}}
 const road=(n,tot,h,p)=>`<div class="route" aria-hidden="true"><i></i><b>도착</b><img src="img/${C.guide.move}.webp" alt="" style="left:${7+n/tot*76}%"></div><div class="board"><h2 tabindex="-1">${h}</h2><p>${p}</p></div>`;
 const duo=(a,k)=>`<div class="duel">${a.map(id=>{const x=by[id];return `<button ${k}="${id}">${pic(x)}<span><strong>${x.n}</strong><em>${x.e}</em><span>${heat(x)}${nw(x)}</span></span></button>`}).join('')}</div>`;
-const order=x=>[x.n+(opt(x,S.part)[2]?' '+opt(x,S.part)[2]:''),...S.add.map(k=>SD[k][4]||SD[k][0]+' 하나')].join(', ')+' 주세요';
+const tog=k=>`<button class="side" data-side="${k}" aria-pressed="${S.add.includes(k)}"><b>${SD[k][0]}<small>${SD[k][1]}</small></b><u>+${won(SD[k][2])}</u></button>`;
+const order=x=>[x.n+' '+opt(x,S.part)[2],...S.add.map(k=>SD[k][4]||SD[k][0]+' 하나')].join(', ')+' 주세요';
+const memo=x=>C.memo(x,S.a,opt(x,S.part),S.add);
 const pin='<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M22 54C10 38 3 30 3 20a19 19 0 0 1 38 0c0 10-7 18-19 34z" fill="var(--red)"/><circle cx="22" cy="20" r="8" fill="#fff"/></svg>';
+const icon=o=>ic[o[3]]?`<svg viewBox="0 0 48 48" aria-hidden="true">${ic[o[3]]}</svg>`:o[3]?pic(by[o[3]]):'';
 
 const V={
 home:()=>C.home?C.home():`<section class="duo"><div class="a"><h1 tabindex="-1">${C.title}</h1><p>${C.subtitle}</p><div class="scene"><img class="me" src="img/${C.guide.home}.webp" alt="${C.guide.alt}"><div class="goal">${pin}<img src="img/${C.goal}_s.webp" alt=""></div></div></div>
 <div class="b"><h2>${C.lead[0]}</h2><p>${C.lead[1]}</p><button class="btn hot" data-go="quiz">안내 시작</button><div class="two"><button class="btn" data-go="cup">맛 월드컵</button><button class="btn" data-go="menu">메뉴 한눈에</button></div></div></section>
 <button class="inst" id="inst" data-inst hidden><b>홈 화면에 앱으로 두기</b><span>설치</span></button>`,
-quiz(){const q=Q[S.i];return road(S.i,5,q.h,q.g)+`<div class="opts ${q.o[0][3]?'':'pg'}">${q.o.map(o=>`<button class="sign" data-pick="${o[0]}">${ic[o[3]]?`<svg viewBox="0 0 48 48" aria-hidden="true">${ic[o[3]]}</svg>`:o[3]?pic(by[o[3]]):''}<span><strong>${o[1]}</strong><small>${o[2]}</small></span></button>`).join('')}</div>`},
-duel:()=>road(4,5,'마지막 갈림길이에요','더 끌리는 쪽을 누르세요.')+duo(S.rk.slice(0,2),'data-win'),
+quiz(){const q=Q[S.i];return road(S.i,Q.length,q.h,q.g)+`<div class="opts">${q.o.map(o=>`<button class="sign" data-pick="${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${icon(o)}<span><strong>${o[1]}</strong><small>${o[2]}</small></span></button>`).join('')}</div>`},
+confirm:()=>road(Q.length,Q.length,'이 조합이 맞나요?','바꾸고 싶은 건 눌러서 고치세요.')+`<div class="pickset">${Q.map(q=>`<div class="grp"><h3>${q.lab}</h3><div class="chips">${q.o.map(o=>`<button data-set="${q.k}|${o[0]}" aria-pressed="${S.a[q.k]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}</div><button class="btn go wide cta" data-run>${C.cta}</button>`,
 cup(){const w=S.wc,n=w.cur.length;return road(w.done,7,n===2?'결승전이에요':`${n}강 ${w.k/2+1}번째 대결`,'더 먹고 싶은 쪽을 누르세요.')+duo(w.cur.slice(w.k,w.k+2),'data-cup')},
-result(){const x=by[S.r],o=opt(x,S.part),L=LUCK[S.a.mood||'none'],tk=S.a.taste||Object.entries(x.t).sort((a,b)=>b[1]-a[1])[0][0],sd=x.s||SR[tk];
-  const tot=o[3]+S.add.reduce((s,k)=>s+SD[k][2],0),len=Math.max(...x.n.split(' ').map(w=>w.length));
+result(){const x=by[S.r],o=opt(x,S.part),pl=C.plan(x,S.a,o[0]),L=C.LUCK[S.a[C.luckKey]]||C.LUCK.none,tk=(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
+  const tot=o[3]+S.add.reduce((s,k)=>s+SD[k][2],0),len=Math.max(...x.n.split(' ').map(w=>w.length)),pair=(pl.sides||[])[0]||(pl.sauces||[])[0];
   return `<article class="res"><div class="arr"><span class="hi"><img src="img/${C.guide.done}.webp" alt="" class="${C.guide.round?'r':''}">${S.from==='menu'?'이런 메뉴예요':'목적지에 도착했습니다!'}</span><div class="food"><img class="${x.lo?'lo':''}" src="img/${x.id}.webp" alt="${x.n} 사진"></div></div>
 <div class="nm"><h2 tabindex="-1" style="--n:${Math.min(23,80/len*C.wide,150/x.n.replace(/ /g,'').length*C.wide).toFixed(1)}vw">${x.n}</h2><p>${x.e}</p>${heat(x)}${nw(x)}</div>
-<div class="box"><p>${x.d}</p>${x.p.length>1?`<div class="seg">${x.p.map(p=>`<button data-part="${p[0]}" aria-pressed="${p===o}">${p[1]}<br>${won(p[3])}</button>`).join('')}</div>`:''}</div>
-<div class="box"><h3>${x.st||'같이 드시면 좋아요'}</h3>${sd.map(k=>`<button class="side" data-side="${k}" aria-pressed="${S.add.includes(k)}"><b>${SD[k][0]}<small>${SD[k][1]}</small></b><u>${SD[k][3]?'+':''}${won(SD[k][2])}</u></button>`).join('')}</div>
-<div class="box"><h3>주문할 때 이렇게 말씀하세요</h3><p class="say">“${order(x)}”</p><div class="sum"><span>예상 금액</span><b>${won(tot)}</b></div><button class="btn go wide" data-copy="say">주문 문구 복사</button><button class="btn wide plain" data-copy="name">메뉴 이름 복사 (배달앱 검색용)</button></div>
-${S.from==='menu'?'':`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd><dt>행운의 짝꿍</dt><dd>${SD[sd[0]][0]}</dd><dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
-<div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 길로 안내</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='menu'?'30초 추천 받기':'처음부터 다시'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
+<div class="box"><p>${x.d}</p>${x.p.length>1?`<div class="seg">${x.p.map(p=>`<button data-part="${p[0]}" aria-pressed="${p===o}">${p[1]}<br>${won(p[3])}</button>`).join('')}</div>`:''}${pl.note?`<p class="tip">${pl.note}</p>`:''}</div>
+${pl.sauces?`<div class="box"><h3>소스</h3>${pl.inc?`<p class="inc">기본 포함 · ${pl.inc}</p>`:''}${pl.sauces.map(tog).join('')}</div>`:''}
+<div class="box"><h3>${pl.sideTitle}</h3>${pl.sides.map(tog).join('')}${pl.more&&pl.more.length?`<p class="sub2">함께 추가하면 좋아요</p>${pl.more.map(tog).join('')}`:''}</div>
+${pl.tips.length?`<div class="box tips"><h3>${pl.tipTitle}</h3><ul>${pl.tips.map(t=>`<li><b>${t[0]}</b>${t[1]}</li>`).join('')}</ul></div>`:''}
+<div class="box"><h3>주문할 때 이렇게 말씀하세요</h3><p class="say">“${order(x)}”</p><div class="sum"><span>예상 금액</span><b>${won(tot)}</b></div>
+<button class="btn go wide" data-copy="memo">주문 메모 복사</button><p class="memo">${memo(x)}</p><button class="btn wide plain" data-copy="name">메뉴명 복사</button></div>
+${S.from==='menu'?'':`<div class="box luck"><h3>${C.luckTitle}</h3><p>${L[0]}</p><dl><dt>행운의 맛</dt><dd>${T[tk]}</dd>${pair?`<dt>행운의 짝꿍</dt><dd>${SD[pair][0]}</dd>`:''}<dt>피할 것</dt><dd>${L[1]}</dd></dl></div>`}</article>
+<div class="acts">${S.from==='quiz'?'<button class="btn" data-next>다른 조합 보기</button>':S.from==='menu'?'<button class="btn" data-go="menu">메뉴로 돌아가기</button>':'<button class="btn" data-go="cup">월드컵 다시</button>'}<button class="btn" data-go="quiz">${S.from==='quiz'?'처음부터 다시':'30초 PICK 받기'}</button>${C.site?`<a class="btn wide" href="${C.site[1]}" target="_blank" rel="noopener">${C.site[0]}</a>`:''}</div>
 <p class="note">${C.note}</p>`},
 menu(){const l=M.filter(x=>S.f==='all'||(x.t[S.f]||0)>=2);
   return `<div class="board" style="margin-bottom:14px"><h2 tabindex="-1">맛으로 찾는 메뉴</h2><p>원하는 맛을 누르세요.</p></div><div class="chips">${[['all','전체'],...Object.entries(T)].map(([k,v])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${v}</button>`).join('')}</div>
@@ -48,7 +58,7 @@ ${SUBS.map(([h,r,n])=>`<section class="sub"><h3>${h}</h3>${n?`<p>${n}</p>`:''}<u
 staff(){const s=S.st;if(s.i>=s.q.length){const p=s.ok*20;return `<p class="mk">made by J.G</p><div class="board"><h2 tabindex="-1">응대 연습 결과</h2><p>5문제를 모두 풀었어요.</p></div><div class="fb"><p class="score">${p}점</p><p style="text-align:center;font-weight:700">${p===100?'완벽해요! 오늘 바로 손님께 안내해 보세요.':p>=60?'잘하셨어요. 한 번 더 하면 만점이에요.':'메뉴판의 쉬운 이름을 보고 다시 도전해 보세요.'}</p><button class="btn go" data-go="staff">다시 연습하기</button><button class="btn plain" data-go="menu">메뉴 한눈에 보기</button></div>`}
   const q=STAFF[s.q[s.i]];return `<p class="mk">made by J.G</p><div class="board"><p>손님이 이렇게 물어요 (${s.i+1}/5)</p><h2 tabindex="-1">“${q[0]}”</h2></div>${s.p?`<div class="fb"><h3>${s.p===q[1]?'정답이에요! +20점':`정답은 ‘${by[q[1]].n}’입니다`}</h3><p>이렇게 말해 보세요.</p><p class="say">“${q[3]}”</p><button class="btn go" data-nq>${s.i<4?'다음 손님':'결과 보기'}</button></div>`:`<div class="list q">${s.o.map(k=>`<button class="row" data-ans="${k}">${pic(by[k])}<span><strong>${by[k].n}</strong></span></button>`).join('')}</div>`}`}
 };
-function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='duel'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
+function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='confirm'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
   if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow()}}
 function voiceNow(){const x=by[S.r];say(S.v==='home'?C.hello:S.v==='quiz'?Q[S.i].g+' '+Q[S.i].h:S.v==='result'?`목적지에 도착했습니다. ${x.n}, ${x.e} 입니다.`:app.querySelector('h2')?.textContent||'')}
 function go(v){const f=S.f;S=fresh();S.v=v;if(v==='menu')S.f=f;
@@ -61,9 +71,10 @@ function setBig(b){big=b;document.documentElement.classList.toggle('big',b);$('#
 const keep=(s,d)=>{draw(false);app.querySelector(`[data-${s}="${d}"]`)?.focus({preventScroll:true})};
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)go(d.go);
-  else if(d.pick){S.a[Q[S.i].k]=d.pick;if(d.pick==='senior')setBig(true);if(S.i<3){S.i++;draw()}else{S.rk=rank(S.a);S.v='duel';draw()}}
-  else if(d.win){S.rk=[d.win,...S.rk.filter(k=>k!==d.win)];arrive(d.win,'quiz')}
-  else if('next'in d){const p=S.rk.filter(k=>by[k].t[S.a.taste]);arrive(p[(p.indexOf(S.r)+1)%p.length],'quiz')}
+  else if(d.pick){S.a[Q[S.i].k]=d.pick;if(S.i<Q.length-1)S.i++;else S.v='confirm';draw()}
+  else if(d.set){const[k,v]=d.set.split('|');S.a[k]=v;keep('set',d.set)}
+  else if('run'in d){if(Q.some(q=>!S.a[q.k]))return;S.rk=rank(S.a);arrive(S.rk[0],'quiz')}
+  else if('next'in d){const p=S.rk.slice(0,6);arrive(p[(p.indexOf(S.r)+1)%p.length],'quiz')}
   else if(d.cup){const w=S.wc;w.win.push(d.cup);w.k+=2;w.done++;if(w.k>=w.cur.length){w.cur=w.win;w.win=[];w.k=0}if(w.cur.length===1)arrive(w.cur[0],'cup');else draw()}
   else if(d.part){S.part=d.part;keep('part',d.part)}
   else if(d.side){const g=SD[d.side][3];S.add=S.add.includes(d.side)?S.add.filter(k=>k!==d.side):[...S.add.filter(k=>!g||SD[k][3]!==g),d.side];keep('side',d.side)}
@@ -71,10 +82,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(d.see)arrive(d.see,'menu');
   else if(d.ans){S.st.p=d.ans;if(d.ans===STAFF[S.st.q[S.st.i]][1])S.st.ok++;draw()}
   else if('nq'in d){const s=S.st;s.i++;s.p=null;if(s.i<5)s.o=shuf(STAFF[s.q[s.i]][2]);draw()}
-  else if(d.copy){const t=d.copy==='say'?order(by[S.r]):by[S.r].n;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent='복사했어요',()=>b.textContent='글자를 길게 눌러 복사해 주세요')}
+  else if(d.copy){const t=d.copy==='memo'?memo(by[S.r]):by[S.r].n,l=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사했어요';setTimeout(()=>b.textContent=l,1600)},()=>b.textContent='글자를 길게 눌러 복사해 주세요')}
   else if('inst'in d)install()
 });
-$('#back').onclick=()=>{if(S.v==='duel'){S.v='quiz';S.i=3;draw()}else if(S.v==='quiz'&&S.i>0){S.i--;draw()}else go('home')};
+$('#back').onclick=()=>{if(S.v==='confirm'){S.v='quiz';S.i=Q.length-1;draw()}else if(S.v==='quiz'&&S.i>0){S.i--;draw()}else go('home')};
 $('#big').onclick=()=>setBig(!big);
 $('#voice').onclick=()=>{talk=!talk;$('#voice').setAttribute('aria-pressed',talk);if(talk)voiceNow();else{window.speechSynthesis?.cancel();gainTo(VOL)}};
 

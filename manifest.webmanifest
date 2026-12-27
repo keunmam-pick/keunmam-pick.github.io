@@ -1,7 +1,7 @@
 {
  "id": "/",
- "name": "큰맘을 PICK해줘!",
- "short_name": "큰맘 PICK",
+ "name": "오늘의 큰맘 메뉴 PICK",
+ "short_name": "큰맘 메뉴PICK",
  "description": "30초 만에 큰맘할매순대국 메뉴를 골라 주는 맛의 내비게이션",
  "lang": "ko",
  "start_url": "./",
