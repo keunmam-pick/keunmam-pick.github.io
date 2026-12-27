@@ -3,7 +3,7 @@
 {
 const C=PICK,{M,Q,SD,STAFF,SUBS,HEAT,T}=C,by=Object.fromEntries(M.map(x=>[x.id,x]));
 const $=s=>document.querySelector(s),app=$('#app'),won=n=>n.toLocaleString('ko-KR')+'원';
-const ic={sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',
+const ic={fries:'<path d="M14 21h20l-3 21H17z"/><path d="M17 21l-2-13M22 21V6M27 21l2-13M31 21l3-9"/>',ball:'<circle cx="16" cy="30" r="7.5"/><circle cx="32" cy="30" r="7.5"/><circle cx="24" cy="17" r="7.5"/>',tteok:'<path d="M7 25h34a17 14 0 0 1-34 0z"/><path d="M15 21l5-9M23 20l2-10M30 21l4-8"/>',rice:'<path d="M7 25h34a17 14 0 0 1-34 0z"/><path d="M13 25c0-7 5-11 11-11s11 4 11 11"/>',drum:'<path d="M28 6c7 0 13 6 13 13 0 8-8 13-15 11l-7 7a4 4 0 1 1-5-5l7-7C19 18 21 6 28 6z"/>',sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/>',
 moon:'<path d="M36 29A15 15 0 0 1 20 11a14 14 0 1 0 16 18zM30 9h8l-8 9h8"/>',
 cup:'<path d="M9 19h24v11a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30zM33 22h4a5 5 0 0 1 0 11h-4M17 13c-2-3 2-4 0-7M25 13c-2-3 2-4 0-7"/>',
 user1:'<circle cx="24" cy="15" r="7"/><path d="M11 41c0-8 6-13 13-13s13 5 13 13"/>',
@@ -198,7 +198,7 @@ function go(v){const f=S.f;S=fresh();S.v=v;if(v==='menu')S.f=f;
   if(v==='staff'){S.st={q:shuf(STAFF.map((_,i)=>i)).slice(0,5),i:0,ok:0,p:null};S.st.o=shuf(STAFF[S.st.q[0]][2])}
   const h=v==='menu'||v==='staff'?'#'+v:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
   draw()}
-function arrive(id,from){S.r=id;S.from=from;S.v='result';S.add=[];S.part=C.pickOpt(by[id],S.a);draw()}
+function arrive(id,from){S.r=id;S.from=from;S.v='result';S.part=C.pickOpt(by[id],S.a);const au=from==='quiz'&&C.plan(by[id],S.a,S.part).auto;S.add=au?[au]:[];draw()}
 function setBig(b){big=b;document.documentElement.classList.toggle('big',b);$('#big').setAttribute('aria-pressed',b)}
 const keep=(s,d)=>{draw(false);app.querySelector(`[data-${s}="${d}"]`)?.focus({preventScroll:true})};
 // 앱으로 주문: 주문 메모를 먼저 복사한 뒤 앱 연결 링크로 이동 (앱이 없으면 설치 화면으로)
