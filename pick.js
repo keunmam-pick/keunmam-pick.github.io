@@ -72,8 +72,41 @@ function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.i
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sprinkle(){const R=C.reveal,host=app.querySelector('.arr'),x=by[S.r];if(!R||!host||RM())return;
   if(R.type==='steam')return x.cold?0:steam(R,host);
-  const me=new Image(),bub=document.createElement('span');me.className='sprinkler';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub';bub.textContent=R.text;
-  powder(host,R.colors,(add,t,W)=>{if(t>250&&t<1450)for(let i=0;i<7;i++){const top=Math.random()<.35;add(top?Math.random()*W:W/2+(Math.random()-.5)*110,top?-6:150+Math.random()*10,Math.random()<.16)}},2900,[me,bub])}
+  const dust=()=>{if(!host.isConnected)return;const me=new Image(),bub=document.createElement('span');me.className='sprinkler';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub';bub.textContent=R.text;
+  powder(host,R.colors,(add,t,W)=>{if(t>250&&t<1450)for(let i=0;i<7;i++){const top=Math.random()<.35;add(top?Math.random()*W:W/2+(Math.random()-.5)*110,top?-6:150+Math.random()*10,Math.random()<.16)}},2900,[me,bub])};
+  R.smoke?smoke(host,dust):dust()}
+// 연기 속에서 치킨 등장: 연기가 음식 자리를 덮었다가 '두-둥'에 맞춰 흩어지며 치킨과 이름이 나타남, 그다음 마법가루
+function smoke(host,then){const food=host.querySelector('.food img'),nm=host.parentElement.querySelector('.nm');if(!food)return then();host.classList.add('smk');let on=0;
+  const run=()=>{if(on++||!host.isConnected)return;sfx();
+    const cv=document.createElement('canvas');cv.className='dust smoke';host.append(cv);
+    const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+    const hr=host.getBoundingClientRect(),fd=food.parentElement.getBoundingClientRect(),cx=fd.left-hr.left+fd.width/2,cy=fd.top-hr.top+fd.height*.55,R0=Math.min(fd.width,fd.height)*.32;
+    const sp=(c0,c1)=>{const o=document.createElement('canvas');o.width=o.height=64;const q=o.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c0);r.addColorStop(.5,c1);r.addColorStop(1,c1.replace(/[\d.]+\)$/,'0)'));q.fillStyle=r;q.fillRect(0,0,64,64);return o};
+    const white=sp('rgba(255,255,255,1)','rgba(255,252,242,.65)');
+    const P=[],t0=performance.now(),GO=900,END=2500;let last=t0,blown=0;
+    function frame(now){if(!cv.isConnected)return;const t=now-t0,dt=Math.min(3,(now-last)/16.7);last=now;
+      if(t<700)for(let i=0;i<5;i++){const a=Math.random()*Math.PI*2,r=Math.random()*R0;P.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.8,vx:Math.cos(a)*(.3+Math.random()*.6),vy:Math.sin(a)*.4-.25-Math.random()*.3,s:16+Math.random()*16,gr:.5+Math.random()*.5,a:0,pk:.42+Math.random()*.33,sp:(Math.random()-.5)*.02,ph:Math.random()*6})}
+      if(t>=GO&&!blown){blown=1;for(const p of P){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;p.vx+=dx/d*(3+Math.random()*3);p.vy+=dy/d*(2+Math.random()*2)-1}}
+      g.clearRect(0,0,W,H);
+      for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=(p.vx+Math.sin(t/300+p.ph)*.25)*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.s+=p.gr*dt*(blown?1.8:1);
+        p.a=blown?p.a-.017*dt:Math.min(p.pk,p.a+.06*dt);if(p.a<=0&&blown){P.splice(i,1);continue}
+        g.globalAlpha=p.a*.9;g.drawImage(white,p.x-p.s,p.y-p.s,p.s*2,p.s*2)}
+      g.globalAlpha=1;if(t<END)requestAnimationFrame(frame);else cv.remove()}
+    requestAnimationFrame(frame);
+    setTimeout(()=>{host.classList.add('smk-go','smk-shake')},GO);
+    setTimeout(()=>{nm&&nm.classList.add('dudung')},GO+300);
+    setTimeout(then,GO+450);
+    setTimeout(()=>{host.classList.remove('smk','smk-go','smk-shake');nm&&nm.classList.remove('dudung')},GO+1300)};
+  food.complete&&food.naturalWidth?run():(food.addEventListener('load',run,{once:true}),setTimeout(run,900))}
+// 효과음 (앱 안에서 직접 만든 소리, 배경음이 켜져 있을 때만): 슈욱(연기) → 두-둥(북) → 반짝(마법)
+function sfx(){try{if(!music||!ctx||ctx.state!=='running')return;const t=ctx.currentTime,out=ctx.createGain();out.gain.value=.85;out.connect(ctx.destination);gainTo(DUCK);setTimeout(()=>gainTo(VOL),2300);
+  const len=ctx.sampleRate*1.3|0,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();n.buffer=buf;bp.type='bandpass';bp.Q.value=1.1;bp.frequency.setValueAtTime(350,t);bp.frequency.exponentialRampToValueAtTime(2600,t+.85);
+  ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.2,t+.3);ng.gain.exponentialRampToValueAtTime(.001,t+1.05);n.connect(bp).connect(ng).connect(out);n.start(t);n.stop(t+1.1);
+  const drum=(at,f0,f1,v)=>{[[f0,f1,v],[f0*2,f1*2,v*.45]].forEach(([a,b,vv])=>{const o=ctx.createOscillator(),gg=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(a,at);o.frequency.exponentialRampToValueAtTime(b,at+.3);gg.gain.setValueAtTime(0,at);gg.gain.linearRampToValueAtTime(vv,at+.006);gg.gain.exponentialRampToValueAtTime(.001,at+.6);o.connect(gg).connect(out);o.start(at);o.stop(at+.65)});
+    const s=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),sg=ctx.createGain();s.buffer=buf;lp.type='lowpass';lp.frequency.value=1200;sg.gain.setValueAtTime(v*.6,at);sg.gain.exponentialRampToValueAtTime(.001,at+.08);s.connect(lp).connect(sg).connect(out);s.start(at,.2);s.stop(at+.1)};
+  drum(t+.9,170,60,.5);drum(t+1.2,150,48,.65);
+  [1046.5,1318.5,1568,2093,2637,3136].forEach((f,i)=>{const at=t+1.3+i*.06,o=ctx.createOscillator(),gg=ctx.createGain();o.type='triangle';o.frequency.value=f;gg.gain.setValueAtTime(0,at);gg.gain.linearRampToValueAtTime(.07,at+.01);gg.gain.exponentialRampToValueAtTime(.0005,at+.7);o.connect(gg).connect(out);o.start(at);o.stop(at+.75)})}catch(e){}}
 // 가루 입자 공통 엔진: host 위에 canvas를 깔고 emit(add,t,W,H)로 입자를 만들고, dur(ms) 뒤에 함께 붙인 요소까지 정리
 function powder(host,colors,emit,dur,extra=[]){const cv=document.createElement('canvas');cv.className='dust';host.append(cv,...extra);
   const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
@@ -193,7 +226,7 @@ function steam(R,host){const food=host.querySelector('.food img');if(!food)retur
   const cv=document.createElement('canvas'),me=new Image(),bub=document.createElement('span');cv.className='dust steam';me.className='steamer';me.alt='';me.src=`img/${R.img}.webp`;bub.className='bub sb';bub.textContent=R.text;host.append(cv,me,bub);
   const W=host.clientWidth,H=host.clientHeight,dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
   const hr=host.getBoundingClientRect(),fr=food.getBoundingClientRect(),fx=fr.left-hr.left,fy=fr.top-hr.top,fw=fr.width,fh=fr.height||W*.5;
-  const sp=(c0,c1)=>{const o=document.createElement('canvas');o.width=o.height=64;const q=o.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c0);r.addColorStop(.45,c1);r.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=r;q.fillRect(0,0,64,64);return o};
+  const sp=(c0,c1)=>{const o=document.createElement('canvas');o.width=o.height=64;const q=o.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c0);r.addColorStop(.45,c1);r.addColorStop(1,c1.replace(/[\d.]+\)$/,'0)'));q.fillStyle=r;q.fillRect(0,0,64,64);return o};
   const white=sp('rgba(255,255,255,1)','rgba(255,255,255,.45)'),shade=sp('rgba(120,90,60,.5)','rgba(120,90,60,.14)');
   const n=Math.max(3,Math.min(5,Math.round(fw/70))),cols=[...Array(n)].map((_,i)=>({x:fx+fw*(.22+.56*(i+.5)/n)+(Math.random()-.5)*14,y:fy+fh*(.2+Math.random()*.1),w:2.2+Math.random()*1.2,ph:Math.random()*6,a:8+Math.random()*8}));
   const P=[],t0=performance.now(),END=4300;let last=t0,acc=0;
