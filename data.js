@@ -39,7 +39,7 @@ Q:[
 {k:'ppl',lab:'인원',h:'몇 분이 드세요?',g:'마지막이에요. 인원에 맞춰 곁들임을 골라 드려요.',o:[['one','혼자','한 그릇 든든하게','user1'],['two','둘이서','식사도 안주도','user2'],['many','셋 이상','나눠 먹기 좋게','user3']]}],
 score(x,a){let s=x.t[a.goal]?x.t[a.goal]*8:-99;
   const fi=x.f.split(' ').indexOf(a.pref);s+=fi===0?5:fi>0?2:0;
-  s+=a.spice==='mild'?-x.heat*4:x.heat*2;
+  s+=a.spice==='mild'?-x.heat*6:x.heat*2;
   if(a.ppl==='one'&&x.g)s-=8;if(a.ppl==='many'&&x.g)s+=6;
   if(x.side&&a.goal!=='pack')s-=6;return s},
 pickOpt(x,a){if(x.p[0][0]==='b'&&x.p.length>2)return a.pref==='sundae'?'s':a.pref==='meat'?'m':a.pref==='offal'?'a':'b';
