@@ -65,7 +65,7 @@ staff(){const s=S.st;if(s.i>=s.q.length){const p=s.ok*20;return `<p class="mk">m
   const q=STAFF[s.q[s.i]];return `<p class="mk">made by J.G</p><div class="board"><p>손님이 이렇게 물어요 (${s.i+1}/5)</p><h2 tabindex="-1">“${q[0]}”</h2></div>${s.p?`<div class="fb"><h3>${s.p===q[1]?'정답이에요! +20점':`정답은 ‘${by[q[1]].n}’입니다`}</h3><p>이렇게 말해 보세요.</p><p class="say">“${q[3]}”</p><button class="btn go" data-nq>${s.i<4?'다음 손님':'결과 보기'}</button></div>`:`<div class="list q">${s.o.map(k=>`<button class="row" data-ans="${k}">${pic(by[k])}<span><strong>${by[k].n}</strong></span></button>`).join('')}</div>`}`}
 };
 function draw(top=true){app.className='v-'+S.v;document.body.dataset.v=S.v;app.innerHTML=V[S.v]();const b=$('#back'),h=S.v==='home';b.textContent=S.v==='quiz'&&S.i>0||S.v==='confirm'?'이전':'처음으로';b.hidden=h;$('#brand').hidden=!h;instShow();
-  if(S.v==='result')sajuWatch();if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
+  if(S.v==='result'){sajuWatch();setTimeout(prepCard,600)}if(top){scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true});voiceNow();if(S.v==='result'&&S.from!=='menu')sprinkle()}}
 // 결과가 나올 때의 연출 (data.js의 reveal이 있을 때만, 움직임 줄이기 설정이면 건너뜀)
 // bhc: 캐릭터가 내려와 마법가루를 뿌림 / 큰맘(type:'steam'): 그릇에서 김이 모락모락 오르고 고양이가 인사
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +110,7 @@ const tkOf=x=>(S.a[C.tasteKey]&&x.t[S.a[C.tasteKey]])?S.a[C.tasteKey]:topT(x);
 const ptags=tk=>{const G=C.persona.tags;return Object.keys(G).map(k=>k==='tk'?G.tk[tk]:G[k][S.a[k]]).filter(Boolean).join(' ')};
 function pinfo(tk){const P=C.persona,p=P[tk]||P[P.def];return {name:p[0],roast:p[2][S.a[P.rk]]||p[2].none,match:P[p[1]][0]}}
 function persona(tk){if(!C.persona||!(S.from==='quiz'||S.from==='cup'))return'';const P=C.persona,i=pinfo(tk);
-  return `<section class="ptype"><p class="pt-k">[${P.tag}]</p><h3>${i.name}</h3><p class="pt-roast">${i.roast}</p><p class="pt-tags">${ptags(tk)}</p><p class="pt-match">찰떡궁합 <b>${i.match}</b></p><div class="pt-btns"><button class="btn" data-card="save">이미지 저장</button><button class="btn insta" data-card="story">인스타 스토리 공유</button></div><p class="pt-tip">같이 온 친구도 해 보고 궁합을 맞춰 보세요!</p></section>`}
+  return `<section class="ptype"><p class="pt-k">[${P.tag}]</p><h3>${i.name}</h3><p class="pt-roast">${i.roast}</p><p class="pt-tags">${ptags(tk)}</p><p class="pt-match">찰떡궁합 <b>${i.match}</b></p><div class="pt-btns"><button class="btn" data-card="save">이미지 저장</button><button class="btn insta" data-card="story">인스타 스토리 공유</button></div><p class="pt-tip">공유하면 <b>@${P.ig}</b> 태그와 <b>${P.htags[2]}</b> 문구가 같이 복사돼요.<br>같이 온 친구도 해 보고 궁합을 맞춰 보세요!</p></section>`}
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function wrapT(g,t,mw){const out=[];let line='';for(const w of t.split(' ')){const s=line?line+' '+w:w;if(g.measureText(s).width<=mw){line=s;continue}if(line)out.push(line);line=w;while(g.measureText(line).width>mw){let k=line.length;while(k>1&&g.measureText(line.slice(0,k)).width>mw)k--;out.push(line.slice(0,k));line=line.slice(k)}}if(line)out.push(line);return out}
@@ -133,17 +133,26 @@ async function makeCard(){const P=C.persona,K=P.card,x=by[S.r],tk=tkOf(x),i=pinf
   g.fillStyle=K.ink;g.font='800 50px Pretendard';const rl=wrapT(g,i.roast,W-200).slice(0,3);rl.forEach((l,k)=>g.fillText(l,W/2,1345+k*68));let y=1345+(rl.length-1)*68+80;
   g.fillStyle=K.sub;g.font='800 40px Pretendard';const tl=wrapT(g,ptags(tk),W-200).slice(0,2);tl.forEach((l,k)=>g.fillText(l,W/2,y+k*52));y+=(tl.length-1)*52;
   g.fillStyle=K.ink;g.font='700 36px Pretendard';g.fillText(`찰떡궁합 · ${i.match}`,W/2,y+58);
-  y=Math.min(y+94,1600);rr(g,90,y,900,136,K.pr<0?28:K.pr);g.fillStyle='#fff';g.fill();
-  if(qr)g.drawImage(qr,108,y+12,112,112);g.textAlign='left';g.fillStyle=K.ink;g.font='900 42px Pretendard';g.fillText(P.cta,246,y+60);g.fillStyle=K.sub;g.font='700 34px Pretendard';g.fillText(P.url,246,y+108);
+  y=Math.min(y+94,1570);rr(g,90,y,900,168,K.pr<0?28:K.pr);g.fillStyle='#fff';g.fill();
+  if(qr)g.drawImage(qr,106,y+16,136,136);g.textAlign='left';g.fillStyle=K.ink;g.font='900 40px Pretendard';g.fillText(P.cta,266,y+56);
+  g.fillStyle=K.tagc||K.sub;g.font='900 34px Pretendard';g.fillText(`@${P.ig}  ${P.htags[2]}`,266,y+102);g.fillStyle=K.sub;g.font='700 30px Pretendard';g.fillText(P.url,266,y+144);
   return new Promise(r=>cv.toBlob(r,'image/png'))}
+// 인스타에 붙여 넣을 문구: 공식 계정 @태그 + 해시태그 (스토리 글자 도구나 피드 문구란에 붙여 넣으면 태그가 걸림)
+function caption(){const P=C.persona,x=by[S.r],tk=tkOf(x),i=pinfo(tk),h=[...P.htags,P.tags.tk[tk],'#'+x.n.replace(/\s+/g,'')].filter((t,k,a)=>t&&a.indexOf(t)===k);
+  return `나의 ${P.tag}은 "${i.name}"\n${i.roast}\n나도 해 보기: https://${P.url}\n\n@${P.ig}\n${h.join(' ')}`}
+// 카드 그림은 결과가 뜰 때 미리 만들어 둠 (누르자마자 공유 창이 떠야 휴대폰에서 막히지 않음)
+let CARD=null;const ckey=()=>S.r+JSON.stringify(S.a);
+function prepCard(){if(!C.persona||!app.querySelector('.ptype'))return;const k=ckey();if(CARD&&CARD.k===k)return;CARD={k,b:null};const me=CARD;makeCard().then(b=>{me.b=b}).catch(()=>{})}
 // 이미지 저장 / 인스타 스토리 공유: 휴대폰 공유 창이 되면 바로 공유, 안 되면 이미지를 띄워 길게 눌러 저장하게 안내
-async function cardGo(kind,b){const l=b.textContent;b.disabled=true;b.textContent='카드 만드는 중...';
-  try{const blob=await makeCard(),file=new File([blob],C.persona.file,{type:'image/png'});
-    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${C.persona.cta} ${C.persona.hash} https://${C.persona.url}`});return}catch(e){if(e.name==='AbortError')return}}
-    sheet(URL.createObjectURL(blob),kind)}catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요.')}finally{b.disabled=false;b.textContent=l}}
-function sheet(url,kind){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',C.persona.ask);
-  d.innerHTML=`<div class="sh-in"><img src="${url}" alt="${C.persona.tag} 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올려 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><a class="btn hot wide" href="${url}" download="${C.persona.file}">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
-  const close=()=>{d.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+async function cardGo(kind,b){const cap=caption();try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(()=>{})}catch(e){}
+  const l=b.textContent;let blob=CARD&&CARD.k===ckey()&&CARD.b;
+  try{if(!blob){b.disabled=true;b.textContent='카드 만드는 중...';blob=await makeCard()}const file=new File([blob],C.persona.file,{type:'image/png'});
+    if(kind==='story'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:cap});toast(`문구가 복사돼 있어요. 인스타 스토리 글자 도구에 붙여 넣으면 @${C.persona.ig} 태그가 걸려요!`);return}catch(e){if(e.name==='AbortError')return}}
+    sheet(URL.createObjectURL(blob),kind,cap)}catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요.')}finally{b.disabled=false;b.textContent=l}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5200)}
+function sheet(url,kind,cap){const d=document.createElement('div');d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',C.persona.ask);
+  d.innerHTML=`<div class="sh-in"><img src="${url}" alt="${C.persona.tag} 카드"><p>${kind==='story'?'① 아래 버튼으로 이미지를 저장하고<br>② 인스타그램 스토리에서 방금 저장한 사진을 올린 뒤<br>③ 글자(Aa) 도구에 문구를 붙여 넣어 주세요.':'이미지를 길게 눌러 저장하거나<br>아래 버튼을 눌러 주세요.'}</p><div class="cap"><b>올릴 때 붙여 넣을 문구 · 복사됐어요</b><pre>${cap.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/([@#][^\s]+)/g,'<span class="nw">$1</span>')}</pre><small>붙여 넣으면 @${C.persona.ig} 공식 계정 태그와 해시태그가 함께 걸려요.</small></div><button class="btn wide go" data-cap>문구 다시 복사</button><a class="btn hot wide" href="${url}" download="${C.persona.file}">이미지 저장</a>${kind==='story'?'<a class="btn wide insta" href="instagram://story-camera">인스타그램 열기</a>':''}<button class="btn wide plain" data-close>닫기</button></div>`;
+  const close=()=>{d.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};d.querySelector('[data-cap]').onclick=e=>{const t=e.currentTarget;(navigator.clipboard?navigator.clipboard.writeText(cap):Promise.reject()).then(()=>{t.textContent='복사했어요'},()=>{t.textContent='위 문구를 길게 눌러 복사해 주세요'})};
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()});addEventListener('keydown',esc);document.body.append(d);d.querySelector('[data-close]').focus()}
 // 복불복 룰렛: 메인·사이드·음료 세 칸이 차례로 멈추고, 승복 도장 + 오늘의 미션
 const ICON={plate:'<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="17" ry="7" fill="#fff" stroke="#111" stroke-width="2.2"/><circle cx="13" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><circle cx="20" cy="19" r="5" fill="#6d3820" stroke="#2b140b" stroke-width="1.5"/><circle cx="27" cy="22" r="5" fill="#5b2e1a" stroke="#2b140b" stroke-width="1.5"/><path d="M10 26h20" stroke="#e56900" stroke-width="2" stroke-linecap="round"/></svg>',side:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 17h22l-3 19H12z" fill="#d3281c"/><path d="M12 17 10 5h3l2 12m3 0V3h3v14m3 0 2-12 3 1-2 11m3 0 3-8 3 1-3 7" fill="#fac600" stroke="#c98c00" stroke-width="1.2"/></svg>',drink:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12h18l-2 24H13z" fill="#fff" stroke="#3a1d0f" stroke-width="2.5"/><path d="M12.6 19h14.8l-1.3 15H13.9z" fill="#5a2d16"/><path d="m21 12 5-9" stroke="#d3281c" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9" width="22" height="4.5" rx="2" fill="#3a1d0f"/></svg>'};

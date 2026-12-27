@@ -216,3 +216,11 @@ dialog h3{font-size:1.4rem;font-weight:900}dialog ol{padding-left:1.3rem;margin:
 .verdict.pop{animation:tuk 1s cubic-bezier(.2,.9,.3,1.25) both}
 .verdict.pop .stamp{animation:stamp .45s .3s cubic-bezier(.3,1.4,.5,1) both}
 @media (prefers-reduced-motion:reduce){.verdict,.verdict *,.slot *{animation:none!important;transition:none!important}}
+
+.pt-tip b{color:var(--dark)}
+.cap{margin:0 0 10px;padding:.75rem .85rem;border:2px dashed var(--hero);border-radius:14px;background:#fff;text-align:left}
+.cap b{display:block;margin-bottom:.35rem;font-size:.85rem;color:var(--red)}
+.cap pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:700 .92rem/1.5 Pretendard,sans-serif;color:var(--dark);user-select:all;-webkit-user-select:all}
+.cap small{display:block;margin-top:.4rem;font-size:.78rem;color:var(--brown)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;width:min(92vw,420px);transform:translateX(-50%);padding:.85rem 1rem;border-radius:14px;background:var(--dark);color:#fff;font-weight:700;line-height:1.45;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:fade .25s}
+.cap .nw{white-space:nowrap}
